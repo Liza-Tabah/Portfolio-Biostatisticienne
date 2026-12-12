@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="fr" data-lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portfolio Liza Tabah</title>
+<meta name="claude:search" content="Portfolio bilingue français et anglais d'une étudiante en master de statistique appliquée à la santé, à la recherche d'un stage en biostatistique. Présente six projets d'analyse de données, un parcours en trois villes, des compétences et un CV à consulter. Style éditorial ivoire et bleu pétrole, comme un site de portfolio data science ou biostatistique.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap">
+<style>
+/* Direction : revue scientifique éditoriale. Ivoire et bleu pétrole, serif Playfair pour les titres,
+   Inter pour le texte. Hero asymétrique avec forme organique (courbe de Gauss, barres, double hélice).
+   Tous les visuels sont dessinés en SVG ; les figures des projets viennent des vrais rapports. */
+:root{
+  --ivory:#FBF6EC; --ivory-2:#F2EADB; --paper:#FFFFFF;
+  --petrol:#0B4F55; --petrol-deep:#073C41; --teal:#1B8A8F; --aqua:#BFE4E0; --aqua-soft:#E3F2EF;
+  --gold:#C49A4F; --ink:#10292D; --muted:#53696C; --line:#DCD3C2; --on-petrol:#F4EFE4; --on-petrol-muted:#A9CFCB;
+  --shadow:0 14px 34px -18px rgba(7,60,65,.45);
+  --serif:'Playfair Display',Georgia,'Times New Roman',serif; --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ivory:#0A1E21; --ivory-2:#0F2A2D; --paper:#12302F; --petrol:#0E5C61; --petrol-deep:#06282C; --teal:#46B3B3; --aqua:#1D4A4C; --aqua-soft:#143A3B;
+  --gold:#D8B26A; --ink:#E9F2EF; --muted:#9DB8B6; --line:#24474A; --on-petrol:#F4EFE4; --on-petrol-muted:#A9CFCB; --shadow:0 14px 34px -18px rgba(0,0,0,.7); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ivory:#0A1E21; --ivory-2:#0F2A2D; --paper:#12302F; --petrol:#0E5C61; --petrol-deep:#06282C; --teal:#46B3B3; --aqua:#1D4A4C; --aqua-soft:#143A3B;
+  --gold:#D8B26A; --ink:#E9F2EF; --muted:#9DB8B6; --line:#24474A; --on-petrol:#F4EFE4; --on-petrol-muted:#A9CFCB; --shadow:0 14px 34px -18px rgba(0,0,0,.7); color-scheme:dark}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:1180px;margin-inline:auto}
+html[data-lang="fr"] .en,html[data-lang="en"] .fr{display:none!important}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:6px}
+
+/* NAV */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--ivory) 90%,transparent);backdrop-filter:blur(10px);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.nav-in{max-width:1180px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:26px;font-weight:500;text-decoration:none;white-space:nowrap}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:30px;font-size:14.5px;font-weight:500}
+.links a{text-decoration:none;padding:6px 2px;border-bottom:1.5px solid transparent;color:var(--muted)}
+.links a:hover,.links a.on{color:var(--ink);border-color:var(--teal)}
+.lang{display:flex;background:var(--aqua-soft);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;font:600 12px var(--sans);letter-spacing:.06em;padding:6px 13px;border-radius:999px;color:var(--muted);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--petrol);color:var(--on-petrol)}
+@media (max-width:820px){
+  .nav-in{flex-wrap:wrap;row-gap:4px}
+  .links{order:3;width:100%;overflow-x:auto;gap:22px;padding-bottom:6px;scrollbar-width:none}
+  .logo{font-size:23px}
+}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:1.02fr 1fr;gap:20px;align-items:center;padding-block:34px 56px}
+.hello{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(28px,4vw,44px);color:var(--ink)}
+.hero h1{font-size:clamp(52px,8.4vw,98px);letter-spacing:-.02em;color:var(--petrol);margin:2px 0 12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero h1{color:var(--on-petrol)}}
+:root[data-theme="dark"] .hero h1{color:var(--on-petrol)}
+.roles{font-family:var(--serif);font-size:clamp(19px,2.4vw,27px);color:var(--teal);padding-bottom:16px;border-bottom:1.5px solid var(--teal);display:inline-block;max-width:100%}
+.hero h2.status{font-family:var(--sans);font-size:18px;font-weight:600;margin-top:24px;line-height:1.35}
+.where{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14.5px;margin-top:6px}
+.where svg{width:14px;height:14px;flex:none}
+.lead{max-width:34em;margin-top:18px;color:var(--ink);opacity:.9}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 14.5px var(--sans);padding:14px 22px;border-radius:999px;text-decoration:none;border:1.5px solid var(--petrol);transition:transform .2s,box-shadow .2s,background .2s;cursor:pointer}
+.btn svg{width:17px;height:17px;flex:none}
+.btn.fill{background:var(--petrol);color:var(--on-petrol);box-shadow:var(--shadow)}
+.btn.line{background:transparent;color:var(--petrol)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.line{color:var(--on-petrol);border-color:var(--teal)}}
+:root[data-theme="dark"] .btn.line{color:var(--on-petrol);border-color:var(--teal)}
+.btn:hover{transform:translateY(-2px)}
+.avail{display:inline-flex;align-items:center;gap:10px;margin-top:26px;background:var(--aqua-soft);border:1px solid var(--line);border-radius:999px;padding:9px 16px 9px 12px;font-size:13.5px;font-weight:500}
+.avail i{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 25%,transparent)}
+.art{position:relative}
+.art svg{display:block;width:100%;height:auto;overflow:visible}
+@media (max-width:900px){.hero{grid-template-columns:1fr;padding-block:20px 40px}.art{order:-1;max-width:520px;margin-inline:auto;width:100%}}
+
+/* SECTIONS */
+section{padding-block:46px}
+.eyebrow{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.eyebrow::before{content:"";width:64px;height:3px;background:linear-gradient(90deg,var(--petrol),var(--teal));border-radius:3px}
+.sec-title{font-size:clamp(32px,4.4vw,46px)}
+.sec-title em{font-weight:500;font-style:italic;color:var(--teal)}
+.sec-sub{color:var(--muted);margin-top:6px;max-width:46em}
+
+/* PROJECTS */
+.proj-grid{display:grid;grid-template-columns:1.12fr 1fr 1fr;grid-template-rows:repeat(3,minmax(150px,auto));gap:18px;margin-top:26px}
+.card{position:relative;border-radius:22px;overflow:hidden;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);padding:22px 22px 18px;display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px)}
+.card h3{font-size:21px;max-width:15em}
+.card p{font-size:14px;color:var(--muted);max-width:19em}
+.tag{align-self:flex-start;font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:var(--aqua);color:var(--petrol-deep)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag{color:var(--ink)}}
+:root[data-theme="dark"] .tag{color:var(--ink)}
+.tag.gold{background:#F2DFB7;color:#5B4310}
+.more{margin-top:auto;display:inline-flex;gap:8px;align-items:center;font:600 13.5px var(--sans);color:var(--petrol);border-bottom:1.5px solid var(--teal);align-self:flex-start;padding-bottom:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .more{color:var(--teal)}}
+:root[data-theme="dark"] .more{color:var(--teal)}
+.card .deco{position:absolute;right:-8px;bottom:-8px;width:150px;opacity:.9;pointer-events:none}
+.feat{grid-row:1/4;background:linear-gradient(160deg,var(--petrol-deep),var(--petrol) 70%,#12767B);color:var(--on-petrol);border:0;padding:28px;gap:12px;justify-content:flex-start}
+.feat h3{font-size:clamp(28px,3.4vw,38px);max-width:11em}
+.feat p{color:var(--on-petrol-muted);font-size:15px;max-width:22em}
+.feat .more{color:var(--on-petrol);border-color:var(--gold)}
+.feat .fig{margin-top:10px;background:#fff;border-radius:16px;padding:10px;box-shadow:0 18px 30px -18px rgba(0,0,0,.6);align-self:center;width:min(100%,360px)}
+.feat .fig img{display:block;width:100%;height:auto;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.chip{font:500 12px var(--sans);padding:5px 12px;border-radius:999px;border:1px solid var(--on-petrol-muted);color:var(--on-petrol)}
+.chip.dk{border-color:var(--line);color:var(--muted);background:var(--ivory)}
+.wide{grid-column:2/4}
+@media (max-width:980px){.proj-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}.feat{grid-column:1/3;grid-row:auto}.wide{grid-column:1/3}}
+@media (max-width:620px){.proj-grid{grid-template-columns:1fr}.feat,.wide{grid-column:1}}
+
+/* MODAL */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(5,28,31,.62);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.ov.open{display:flex}
+.modal{background:var(--ivory);border-radius:26px;max-width:860px;width:100%;margin-block:24px;padding:clamp(22px,4vw,44px);position:relative;border:1px solid var(--line)}
+.x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.x svg{width:16px;height:16px}
+.modal .kick{font:600 12px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--teal)}
+.modal h3{font-size:clamp(26px,4vw,38px);margin:6px 40px 14px 0}
+.modal h4{font:600 12px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:24px 0 8px}
+.modal ul{padding-left:20px;display:grid;gap:7px}
+.modal li::marker{color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:600 26px var(--serif);color:var(--petrol)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat b{color:var(--teal)}}
+:root[data-theme="dark"] .stat b{color:var(--teal)}
+.stat span{font-size:13px;color:var(--muted);line-height:1.35;display:block}
+.mfig{margin-top:20px;background:#fff;border-radius:16px;padding:12px;border:1px solid var(--line)}
+.mfig img{display:block;width:100%;max-width:640px;margin-inline:auto;height:auto}
+.mfig figcaption{font-size:12.5px;color:#4a5b5d;text-align:center;margin-top:8px}
+.note{margin-top:20px;font-size:13.5px;color:var(--muted);background:var(--aqua-soft);border-radius:12px;padding:12px 14px}
+
+/* ABOUT */
+.about{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:start}@media (min-width:861px){.about .arch{position:sticky;top:100px}}
+.arch{aspect-ratio:4/5;max-width:380px;width:100%;border-radius:190px 190px 24px 24px;background:linear-gradient(170deg,var(--petrol) 0%,#12767B 70%,var(--aqua) 140%);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.arch svg{position:absolute;inset:0;width:100%;height:100%}
+.arch b{position:absolute;left:0;right:0;bottom:36px;text-align:center;font:italic 500 64px var(--serif);color:var(--on-petrol);letter-spacing:.02em}
+.about p{max-width:36em;margin-top:14px}
+.route{margin:22px 0 4px;padding:18px 20px 12px;background:var(--paper);border:1px solid var(--line);border-radius:20px}
+.route svg{width:100%;height:auto;display:block;overflow:visible}
+.route .rl{font:600 13px var(--sans);fill:var(--ink)}.route .rs{font:500 11px var(--sans);fill:var(--muted)}
+.route .rp{stroke:var(--teal);stroke-width:2;fill:none;stroke-dasharray:5 6;animation:dash 22s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-220}}
+.route .rd{fill:var(--petrol)}.route .rd2{fill:var(--paper);stroke:var(--teal);stroke-width:2}
+.tl{position:relative;margin-top:26px;padding-left:34px}
+.tl::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--teal),var(--gold))}
+.tl .st{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px 15px;margin-bottom:14px}
+.tl .st::before{content:"";position:absolute;left:-32px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:3px solid var(--teal)}
+.tl .st.now::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 28%,transparent)}
+.st .when{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:600 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--teal)}
+.st .when i{font-style:normal;background:color-mix(in srgb,var(--teal) 14%,transparent);padding:3px 9px;border-radius:999px;letter-spacing:.04em;text-transform:none;font-weight:600}
+.st h3{font-size:22px;margin:6px 0 2px}.st .sub{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.st ul{margin:0;padding-left:18px;font-size:14px}.st li{margin:3px 0}
+.st .lbl{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.glance{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.glance>span{font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.glance b{font-weight:600;color:var(--petrol)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .glance b{color:var(--teal)}}
+:root[data-theme="dark"] .glance b{color:var(--teal)}
+@media (prefers-reduced-motion:reduce){.route .rp{animation:none}}
+@media (max-width:860px){.about{grid-template-columns:1fr;gap:28px}.arch{max-width:300px;margin-inline:auto}}
+
+/* SKILLS */
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+@media (max-width:620px){.skills{grid-template-columns:repeat(2,1fr)}}
+.sk{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 16px;text-align:center;display:grid;gap:6px;justify-items:center}
+.sk .ic{width:46px;height:46px;border-radius:50%;background:var(--aqua-soft);display:grid;place-items:center;font:700 17px var(--serif);color:var(--petrol)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sk .ic{color:var(--teal)}}
+:root[data-theme="dark"] .sk .ic{color:var(--teal)}
+.sk b{font-size:14.5px}
+.sk span{font-size:12.5px;color:var(--muted)}
+.lvl{display:flex;gap:4px;margin-top:2px}
+.lvl i{width:16px;height:5px;border-radius:3px;background:var(--line)}
+.lvl i.on{background:var(--teal)}
+
+/* CV */
+.cv{display:grid;grid-template-columns:.7fr 1.3fr;gap:44px;align-items:center;background:linear-gradient(160deg,var(--petrol-deep),var(--petrol));color:var(--on-petrol);border-radius:30px;padding:clamp(22px,4vw,48px)}
+.cv .sheet{background:#fff;border-radius:6px;padding:0;box-shadow:0 24px 40px -18px rgba(0,0,0,.6);transform:rotate(-2deg);max-width:300px;width:100%;justify-self:center;overflow:hidden}
+.cv .sheet img{display:block;width:100%;height:auto}
+.cv h2{font-size:clamp(30px,4vw,42px)}
+.cv p{color:var(--on-petrol-muted);margin-top:12px;max-width:32em}
+.cv .btn{background:var(--ivory);color:var(--petrol-deep);border-color:var(--ivory);margin-top:22px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cv .btn{color:#073C41}}
+@media (max-width:760px){.cv{grid-template-columns:1fr}.cv .sheet{max-width:240px}}
+
+/* CONTACT + FOOTER */
+.contact{text-align:center;max-width:640px;margin-inline:auto}
+.contact p{color:var(--muted);margin-top:12px}
+.mail{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:24px}
+.mail code{font:500 17px var(--sans);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:12px 22px;user-select:all}
+footer{margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));background:var(--petrol-deep);color:var(--on-petrol);margin-top:30px;padding-block:26px calc(26px + env(safe-area-inset-bottom,0px))}
+.foot{max-width:1180px;margin-inline:auto;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+.foot q{font-family:var(--serif);font-style:italic;font-size:17px;quotes:"« " " »"}
+.foot small{color:var(--on-petrol-muted)}
+
+/* ---- v2 : relief, animations, filière ---- */
+html,body{overflow-x:clip}
+.prog{position:fixed;left:0;top:0;height:3px;width:100%;z-index:60;background:linear-gradient(90deg,var(--teal),var(--gold));transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+.tools{display:flex;align-items:center;gap:10px}
+.theme{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--aqua-soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.theme svg{width:17px;height:17px}
+.js .rv{opacity:.22;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.js .rv.in{opacity:1;transform:none}
+.curve{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 2.4s .25s cubic-bezier(.4,0,.2,1) backwards}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.dash{animation:fadein 1.2s 1.8s backwards}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.blob{animation:breathe 9s ease-in-out infinite;transform-origin:50% 50%;transform-box:fill-box}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}
+.ring{animation:spin 90s linear infinite;transform-origin:300px 260px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.feat .fig{animation:float 7s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(70,179,179,.16),transparent 62%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover::after{opacity:1}
+.card:hover{box-shadow:0 26px 44px -22px rgba(7,60,65,.55)}
+.more svg{transition:transform .25s}.card:hover .more svg{transform:translateX(4px)}
+.lvl i{transition:transform .8s cubic-bezier(.2,.7,.2,1) .25s;transform-origin:0 50%}
+.js .sk.rv .lvl i.on{transform:scaleX(0)}
+.js .sk.rv.in .lvl i.on{transform:scaleX(1)}
+.avail i{animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--teal) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+
+/* bande « filière » */
+.band{margin-inline:calc(50% - 50vw);padding:78px max(16px,env(safe-area-inset-left,0px)) 84px;background:linear-gradient(165deg,var(--petrol-deep) 0%,var(--petrol) 100%);color:var(--on-petrol);position:relative;overflow:hidden}
+.band::before{content:"";position:absolute;right:-120px;top:-120px;width:460px;height:460px;border-radius:50%;border:1.2px solid rgba(196,154,79,.45);box-shadow:0 0 0 60px rgba(255,255,255,.02),0 0 0 120px rgba(255,255,255,.015);pointer-events:none}
+.band-in{max-width:1180px;margin-inline:auto;position:relative}
+.band .eyebrow::before{background:linear-gradient(90deg,var(--gold),var(--aqua))}
+.band .sec-title em{color:var(--aqua)}
+.band .sec-sub{color:var(--on-petrol-muted);font-size:17px}
+.eq{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:stretch;margin-top:34px}
+.term{flex:1 1 190px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:16px 18px}
+.term b{display:block;font:600 21px var(--serif)}
+.term span{display:block;font-size:13.5px;color:var(--on-petrol-muted);margin-top:4px;line-height:1.4}
+.term.res{background:var(--ivory);color:var(--petrol-deep);border-color:var(--ivory)}
+.term.res span{color:#43595c}
+.op{align-self:center;font:500 32px var(--serif);color:var(--gold)}
+@media (max-width:760px){.op{flex:0 0 100%;text-align:center;font-size:26px;line-height:1}}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:54px;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:linear-gradient(90deg,var(--gold),rgba(255,255,255,.25))}
+.stp{position:relative;padding-top:34px;padding-right:20px}
+.stp::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:var(--petrol-deep);border:2px solid var(--aqua)}
+.stp.now::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 0 rgba(196,154,79,.6);animation:pulse2 2.4s ease-out infinite}
+@keyframes pulse2{0%{box-shadow:0 0 0 0 rgba(196,154,79,.6)}100%{box-shadow:0 0 0 14px rgba(196,154,79,0)}}
+.stp small{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--aqua)}
+.stp h3{font-size:22px;margin:2px 0 4px}
+.stp p{font-size:14px;color:var(--on-petrol-muted);max-width:19em}
+.here{display:inline-block;margin-top:8px;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#3a2a08;padding:4px 10px;border-radius:999px}
+@media (max-width:760px){.steps{grid-template-columns:1fr;gap:26px;margin-top:40px}.steps::before{left:8px;right:auto;top:6px;bottom:6px;width:2px;height:auto;background:linear-gradient(180deg,var(--gold),rgba(255,255,255,.25))}.stp{padding:0 0 0 38px}.stp::before{top:2px}}
+.courses{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+.cc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:22px 24px}
+.cc h3{font-size:22px}
+.cc .lab{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--aqua);margin-bottom:6px;display:block}
+.cc ul{list-style:none;margin-top:14px;display:grid;gap:11px}
+.cc li b{font-weight:600;font-size:14.5px;display:block}
+.cc li span{font-size:13px;color:var(--on-petrol-muted);line-height:1.4;display:block}
+@media (max-width:760px){.courses{grid-template-columns:1fr}}
+.jobs{margin-top:40px}
+.jobs h3{font-size:22px;margin-bottom:14px}
+.pillrow{display:flex;flex-wrap:wrap;gap:10px}
+.pillrow span{border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 16px;font-size:14px;background:rgba(255,255,255,.05);transition:background .25s,transform .25s}
+.pillrow span:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}
+.src{margin-top:26px;font-size:12.5px;color:var(--on-petrol-muted)}
+.band .rv{--d:0ms}
+
+/* ---- v3 : relief et profondeur ---- */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .05  0 0 0 0 .25  0 0 0 0 .27  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-60px -40px;z-index:-1;pointer-events:none;background:radial-gradient(520px circle at var(--sx,70%) var(--sy,30%),color-mix(in srgb,var(--teal) 16%,transparent),transparent 62%)}
+.hero::after{content:"";position:absolute;inset:-30px -40px;z-index:-2;pointer-events:none;
+  background-image:linear-gradient(color-mix(in srgb,var(--teal) 12%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--teal) 12%,transparent) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 70% at 70% 45%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 70% 70% at 70% 45%,#000 10%,transparent 75%)}
+.hero h1 span.ch{display:inline-block;animation:rise .9s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*55ms + 150ms)}
+@keyframes rise{from{opacity:0;transform:translateY(.5em) rotate(2deg)}to{opacity:1;transform:none}}
+.uline{display:block;width:min(360px,70%);height:16px;margin-top:-4px;margin-bottom:10px;overflow:visible}
+.uline path{stroke:var(--gold);stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:draw 1.3s 1s cubic-bezier(.4,0,.2,1) backwards}
+.fc{position:absolute;z-index:2;background:color-mix(in srgb,var(--paper) 84%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:10px 12px 8px;box-shadow:var(--shadow);font:600 10.5px var(--sans);letter-spacing:.04em;color:var(--muted);translate:var(--px,0) var(--py,0);transition:translate .5s cubic-bezier(.2,.7,.2,1)}
+.fc svg{display:block;width:100%;height:auto;margin-bottom:5px;overflow:visible}
+.fc1{left:0;top:5%;width:138px;animation:float 8s ease-in-out infinite}
+.fc2{right:0;bottom:7%;width:158px;animation:float 9s 1.2s ease-in-out infinite}
+.fc3{left:7%;bottom:16%;color:var(--petrol);font:700 13px var(--serif);font-style:italic;padding:8px 14px;border-radius:999px;animation:float 7s .6s ease-in-out infinite}
+.figcap{margin-top:10px;font:italic 400 13px var(--serif);color:var(--muted);text-align:center}
+.figcap b{font-style:normal;font-weight:600;color:var(--ink)}
+@media (max-width:900px){.fc1{width:112px}.fc2{width:128px}.fc3{display:none}}
+
+/* chiffres clés */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-block:6px 0;border-block:1px solid var(--line)}
+.kpi{padding:24px 20px;text-align:center;position:relative}
+.kpi+.kpi::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:var(--line)}
+.kpi b{display:block;font:600 clamp(30px,4vw,46px)/1 var(--serif);color:var(--petrol);font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kpi b{color:var(--teal)}}
+:root[data-theme="dark"] .kpi b{color:var(--teal)}
+.kpi span{display:block;margin-top:8px;font-size:13px;color:var(--muted);line-height:1.35}
+@media (max-width:720px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3)::before{display:none}.kpi:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* bande courbe + défilé de méthodes */
+.band{border-radius:50%/64px;margin-block:70px 0}
+.tick{margin-inline:calc(50% - 50vw);overflow:hidden;padding-block:22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tick-in{display:flex;gap:44px;width:max-content;animation:marq 48s linear infinite;font:italic 500 clamp(22px,3vw,32px) var(--serif);color:var(--muted)}
+.tick:hover .tick-in{animation-play-state:paused}
+.tick-in span{white-space:nowrap}
+.tick-in i{font-style:normal;color:var(--gold);margin-left:44px}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tick{-webkit-mask-image:none;mask-image:none}.tick-in{flex-wrap:wrap;width:auto;justify-content:center;gap:10px 28px}.tick-in .dup{display:none}}
+.card .deco{width:170px;right:-6px;bottom:-6px}
+.mfiles{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.fnote{font-size:12.5px;color:var(--muted);margin-top:10px}
+</style>
+
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<header class="nav"><div class="nav-in">
+  <a class="logo" href="#accueil" aria-label="Liza Tabah">
+    <svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="16" width="6" height="12" rx="2" fill="#1B8A8F"/><rect x="12" y="9" width="6" height="19" rx="2" fill="#0B4F55"/><rect x="22" y="3" width="6" height="25" rx="2" fill="#1B8A8F"/></svg>
+    Liza Tabah
+  </a>
+  <nav class="links" aria-label="Navigation">
+    <a href="#accueil" class="on"><span class="fr">Accueil</span><span class="en">Home</span></a>
+    <a href="#filiere"><span class="fr">Ma filière</span><span class="en">My programme</span></a>
+    <a href="#apropos"><span class="fr">À propos</span><span class="en">About</span></a>
+    <a href="#projets"><span class="fr">Projets</span><span class="en">Projects</span></a>
+    <a href="#cv">CV</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="tools"><button class="theme" id="theme" type="button" aria-label="Thème clair ou sombre / Light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></button><div class="lang" role="group" aria-label="Langue / Language">
+    <button id="bfr" aria-pressed="true" data-l="fr">FR</button><button id="ben" aria-pressed="false" data-l="en">EN</button>
+  </div></div>
+</div></header>
+
+<main class="wrap">
+<!-- HERO -->
+<div class="hero" id="accueil">
+  <div>
+    <div class="hello"><span class="fr">Bonjour, je suis</span><span class="en">Hello, I'm</span></div>
+    <h1 id="name" aria-label="Liza Tabah">Liza Tabah</h1>
+    <svg class="uline" viewBox="0 0 360 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 11C60 3 120 14 180 8S300 4 358 9"/></svg>
+    <div class="roles"><span class="fr">Biostatistique · Data Science</span><span class="en">Biostatistics · Data Science</span></div>
+    <h2 class="status"><span class="fr">Étudiante en Master 1 Statistique et Données du Vivant</span><span class="en">Master's student in Statistics and Life Data (<i>Statistique et Données du Vivant</i>)</span></h2>
+    <div class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span class="fr">Université de Poitiers · France</span><span class="en">University of Poitiers · France</span></div>
+    <p class="lead"><span class="fr">J'utilise les statistiques et la programmation pour comprendre des données de santé et en tirer des résultats clairs, utiles à la décision.</span><span class="en">I use statistics and programming to understand health data and turn it into clear results that help decisions.</span></p>
+    <div class="cta">
+      <a class="btn fill" href="#projets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="fr">Découvrir mes projets</span><span class="en">See my projects</span></a>
+      <a class="btn line" href="#cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="fr">Consulter mon CV</span><span class="en">View my CV</span></a>
+    </div>
+    <div class="avail"><i></i><span class="fr">Recherche un stage de 3 à 4 mois en biostatistique, dès le 19 avril 2027</span><span class="en">Looking for a 3 to 4 month biostatistics internship, from 19 April 2027</span></div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 600 520">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#073C41"/><stop offset=".55" stop-color="#0B6B71"/><stop offset="1" stop-color="#46B3B3"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#BFE4E0" stop-opacity=".55"/><stop offset="1" stop-color="#BFE4E0" stop-opacity="0"/></linearGradient>
+        <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#1B8A8F" opacity=".55"/></pattern>
+      </defs>
+      <rect x="10" y="300" width="190" height="170" fill="url(#dots)"/>
+      <path class="blob" d="M118 36C250-24 500 0 572 118c66 110 6 300-130 366C290 556 96 484 40 338 0 230 22 104 118 36Z" fill="url(#g1)"/>
+      <path d="M470 20c70 40 120 110 110 200-8 60-50 110-110 140 60-70 70-220 0-340Z" fill="url(#g2)"/>
+      <circle class="ring" cx="300" cy="260" r="215" fill="none" stroke="#C49A4F" stroke-width="1.2" stroke-dasharray="2 9" opacity=".85"/>
+      <g stroke="#fff" stroke-opacity=".16"><path d="M90 140h420M90 200h420M90 260h420M90 320h420"/></g>
+      <path class="curve" pathLength="1" d="M96 330C170 330 200 110 300 110s130 220 204 220" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      <path class="dash" d="M300 110V330" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 5" opacity=".8"/>
+      <g id="bars" fill="#BFE4E0"></g>
+      <g id="helix"></g>
+      <path d="M96 330H504" stroke="#fff" stroke-width="1.6" opacity=".8"/>
+      <g fill="#fff"><circle cx="300" cy="110" r="5"/><circle cx="96" cy="330" r="3"/><circle cx="504" cy="330" r="3"/></g>
+    </svg>
+    <div class="fc fc1" data-d="16"><svg viewBox="0 0 120 56"><path d="M2 4H26V14H44V24H62V32H82V42H118" fill="none" stroke="#1B8A8F" stroke-width="2.2"/><path d="M2 4H20V10H38V20H58V30H74V36H96V48H118" fill="none" stroke="#C49A4F" stroke-width="1.8" stroke-dasharray="3 3"/><path d="M2 54H118M2 2V54" stroke="currentColor" stroke-opacity=".35" stroke-width="1"/></svg><span class="fr">Courbe de survie</span><span class="en">Survival curve</span></div>
+    <div class="fc fc2" data-d="-12"><svg viewBox="0 0 140 64"><g stroke="#1B8A8F" stroke-width="2" fill="none"><path d="M44 8H92M60 22H112M30 36H78M70 50H124"/></g><g fill="#0B4F55"><rect x="64" y="5" width="6" height="6"/><rect x="82" y="19" width="6" height="6"/><rect x="50" y="33" width="6" height="6"/><rect x="94" y="47" width="6" height="6"/></g><path d="M70 0V64" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="3 3"/></svg><span class="fr">Risque relatif · IC 95 %</span><span class="en">Relative risk · 95% CI</span></div>
+    <div class="fc fc3" data-d="22">p &lt; 0,05</div>
+    <p class="figcap"><b>Fig. 1</b> · <span class="fr">Loi normale, courbe de survie, double hélice.</span><span class="en">Normal distribution, survival curve, double helix.</span></p>
+  </div>
+</div>
+
+<!-- CHIFFRES -->
+<div class="kpis rv">
+  <div class="kpi"><b data-n="45211">45 211</b><span><span class="fr">clients analysés dans un projet de prédiction</span><span class="en">customers analysed in a prediction project</span></span></div>
+  <div class="kpi"><b data-n="10000">10 000</b><span><span class="fr">simulations pour mesurer une incertitude</span><span class="en">simulations to measure an uncertainty</span></span></div>
+  <div class="kpi"><b data-n="5000">5 000</b><span><span class="fr">trajectoires de prix simulées</span><span class="en">simulated price paths</span></span></div>
+  <div class="kpi"><b data-n="90">90</b><span><span class="fr">échantillons de mousses étudiés</span><span class="en">moss samples studied</span></span></div>
+</div>
+
+<!-- FILIERE -->
+<section id="filiere" class="band">
+ <div class="band-in">
+  <div class="eyebrow rv"><h2 class="sec-title"><span class="fr">Ma <em>filière</em>, en clair</span><span class="en">My <em>programme</em>, explained</span></h2></div>
+  <p class="sec-sub rv"><span class="fr">Le master Statistique et Données du Vivant, à l'Université de Poitiers, apprend à analyser des données de biologie et de santé. Voici ce que cela veut dire, simplement.</span><span class="en">The Master's in Statistics and Life Data (<i>Statistique et Données du Vivant</i>) at the University of Poitiers teaches how to analyse biology and health data. Here is what that means, in plain words.</span></p>
+
+  <div class="eq">
+    <div class="term rv" style="--d:0ms"><b><span class="fr">Mathématiques</span><span class="en">Mathematics</span></b><span><span class="fr">Probabilités et calcul : la base solide.</span><span class="en">Probability and calculus: the solid base.</span></span></div>
+    <div class="op rv" style="--d:80ms">+</div>
+    <div class="term rv" style="--d:120ms"><b><span class="fr">Statistique</span><span class="en">Statistics</span></b><span><span class="fr">Modéliser, tester, prévoir à partir de données.</span><span class="en">Model, test and forecast from data.</span></span></div>
+    <div class="op rv" style="--d:200ms">+</div>
+    <div class="term rv" style="--d:240ms"><b><span class="fr">Santé et vivant</span><span class="en">Health and life sciences</span></b><span><span class="fr">Patients, maladies, populations.</span><span class="en">Patients, diseases, populations.</span></span></div>
+    <div class="op rv" style="--d:320ms">=</div>
+    <div class="term res rv" style="--d:360ms"><b><span class="fr">Biostatistique</span><span class="en">Biostatistics</span></b><span><span class="fr">Des réponses fiables à partir de données de santé.</span><span class="en">Reliable answers from health data.</span></span></div>
+  </div>
+
+  <div class="steps">
+    <div class="stp now rv" style="--d:0ms"><small><span class="fr">Semestre 1</span><span class="en">Semester 1</span></small><h3><span class="fr">Les fondations</span><span class="en">The foundations</span></h3><p><span class="fr">Épidémiologie, analyse de données, probabilités et bases de données.</span><span class="en">Epidemiology, data analysis, probability and databases.</span></p><span class="here"><span class="fr">Je suis ici</span><span class="en">I am here</span></span></div>
+    <div class="stp rv" style="--d:120ms"><small><span class="fr">Semestre 2</span><span class="en">Semester 2</span></small><h3><span class="fr">Les outils du métier</span><span class="en">The tools of the trade</span></h3><p><span class="fr">Modèles pour la santé, analyse de survie et apprentissage automatique.</span><span class="en">Health models, survival analysis and machine learning.</span></p></div>
+    <div class="stp rv" style="--d:240ms"><small><span class="fr">Stage ou projet</span><span class="en">Internship or project</span></small><h3><span class="fr">Sur le terrain</span><span class="en">In the field</span></h3><p><span class="fr">3 à 4 mois pour appliquer tout cela à de vraies données de santé, dès le 19 avril 2027.</span><span class="en">3 to 4 months applying all of this to real health data, from 19 April 2027.</span></p></div>
+  </div>
+
+  <div class="courses">
+    <div class="cc rv" style="--d:0ms"><span class="lab"><span class="fr">Ce que j'apprends ce semestre</span><span class="en">What I'm learning this semester</span></span><h3><span class="fr">Semestre 1</span><span class="en">Semester 1</span></h3>
+      <ul>
+        <li><b><span class="fr">Épidémiologie</span><span class="en">Epidemiology</span></b><span><span class="fr">Étudier comment les maladies et les risques se répartissent dans la population.</span><span class="en">Studying how diseases and risks are spread across a population.</span></span></li>
+        <li><b><span class="fr">Analyse de données</span><span class="en">Data analysis</span></b><span><span class="fr">Résumer et visualiser des données qui ont beaucoup de variables.</span><span class="en">Summarising and visualising data with many variables.</span></span></li>
+        <li><b><span class="fr">Probabilités, estimation et tests</span><span class="en">Probability, estimation and tests</span></b><span><span class="fr">Mesurer l'incertitude et décider si un effet observé est réel.</span><span class="en">Measuring uncertainty and deciding whether an observed effect is real.</span></span></li>
+        <li><b><span class="fr">Bases de données</span><span class="en">Databases</span></b><span><span class="fr">Stocker et interroger de grandes quantités d'informations.</span><span class="en">Storing and querying large amounts of information.</span></span></li>
+        <li><b><span class="fr">Analyse numérique</span><span class="en">Numerical analysis</span></b><span><span class="fr">Calculer efficacement avec de grands tableaux de nombres.</span><span class="en">Computing efficiently with large tables of numbers.</span></span></li>
+      </ul></div>
+    <div class="cc rv" style="--d:120ms"><span class="lab"><span class="fr">Ce qui m'attend</span><span class="en">What's coming</span></span><h3><span class="fr">Semestre 2</span><span class="en">Semester 2</span></h3>
+      <ul>
+        <li><b><span class="fr">Modèles linéaires généralisés</span><span class="en">Generalised linear models</span></b><span><span class="fr">Relier un résultat (guérison, rechute…) aux facteurs qui l'influencent.</span><span class="en">Linking an outcome (recovery, relapse…) to the factors that influence it.</span></span></li>
+        <li><b><span class="fr">Analyse de survie</span><span class="en">Survival analysis</span></b><span><span class="fr">Étudier le temps qui s'écoule avant un événement, comme une rechute.</span><span class="en">Studying the time before an event, such as a relapse.</span></span></li>
+        <li><b><span class="fr">Apprentissage supervisé</span><span class="en">Supervised learning</span></b><span><span class="fr">Apprendre à un modèle à prédire à partir d'exemples connus.</span><span class="en">Teaching a model to predict from known examples.</span></span></li>
+        <li><b><span class="fr">Optimisation et e-santé</span><span class="en">Optimisation and e-health</span></b><span><span class="fr">Trouver la meilleure solution et travailler sur des données de santé numériques.</span><span class="en">Finding the best solution and working with digital health data.</span></span></li>
+        <li><b><span class="fr">Génétique des populations</span><span class="en">Population genetics</span></b><span><span class="fr">Comprendre comment les gènes varient dans un groupe de personnes.</span><span class="en">Understanding how genes vary within a group of people.</span></span></li>
+      </ul></div>
+  </div>
+
+  <div class="jobs rv">
+    <h3><span class="fr">Vers quels métiers ?</span><span class="en">Which careers does it lead to?</span></h3>
+    <div class="pillrow">
+      <span><span class="fr">Biostatisticienne (industrie médicale et pharmaceutique)</span><span class="en">Biostatistician (medical and pharmaceutical industry)</span></span>
+      <span><span class="fr">Chargée d'études statistiques (santé publique)</span><span class="en">Statistical study officer (public health)</span></span>
+      <span><span class="fr">Ingénieure statisticienne (assurance, industrie)</span><span class="en">Statistical engineer (insurance, industry)</span></span>
+      <span><span class="fr">Data scientist, data analyst</span><span class="en">Data scientist, data analyst</span></span>
+      <span><span class="fr">Doctorat</span><span class="en">PhD</span></span>
+    </div>
+  </div>
+  <p class="src"><span class="fr">Programme d'après la fiche officielle de l'Université de Poitiers. Il peut évoluer d'une année à l'autre.</span><span class="en">Programme based on the official University of Poitiers description. It may change from year to year.</span></p>
+ </div>
+</section>
+
+<div class="tick" aria-hidden="true"><div class="tick-in fr"><span>Analyse en composantes principales<i>✦</i></span><span>Régression logistique<i>✦</i></span><span>Bootstrap<i>✦</i></span><span>K-means<i>✦</i></span><span>Forêt aléatoire<i>✦</i></span><span>XGBoost<i>✦</i></span><span>Imputation MICE<i>✦</i></span><span>Simulation de Monte-Carlo<i>✦</i></span><span>Valeur à risque<i>✦</i></span><span>Tests d'hypothèses<i>✦</i></span><span class="dup">Analyse en composantes principales<i>✦</i></span><span class="dup">Régression logistique<i>✦</i></span><span class="dup">Bootstrap<i>✦</i></span><span class="dup">K-means<i>✦</i></span><span class="dup">Forêt aléatoire<i>✦</i></span><span class="dup">XGBoost<i>✦</i></span><span class="dup">Imputation MICE<i>✦</i></span><span class="dup">Simulation de Monte-Carlo<i>✦</i></span><span class="dup">Valeur à risque<i>✦</i></span><span class="dup">Tests d'hypothèses<i>✦</i></span></div><div class="tick-in en"><span>Principal component analysis<i>✦</i></span><span>Logistic regression<i>✦</i></span><span>Bootstrap<i>✦</i></span><span>K-means<i>✦</i></span><span>Random forest<i>✦</i></span><span>XGBoost<i>✦</i></span><span>MICE imputation<i>✦</i></span><span>Monte Carlo simulation<i>✦</i></span><span>Value at risk<i>✦</i></span><span>Hypothesis tests<i>✦</i></span><span class="dup">Principal component analysis<i>✦</i></span><span class="dup">Logistic regression<i>✦</i></span><span class="dup">Bootstrap<i>✦</i></span><span class="dup">K-means<i>✦</i></span><span class="dup">Random forest<i>✦</i></span><span class="dup">XGBoost<i>✦</i></span><span class="dup">MICE imputation<i>✦</i></span><span class="dup">Monte Carlo simulation<i>✦</i></span><span class="dup">Value at risk<i>✦</i></span><span class="dup">Hypothesis tests<i>✦</i></span></div></div>
+
+<!-- A PROPOS -->
+<section id="apropos">
+  <div class="about">
+    <div class="arch" aria-hidden="true">
+      <svg viewBox="0 0 380 475"><g fill="none" stroke="#BFE4E0" stroke-opacity=".5" stroke-width="1.3"><circle cx="190" cy="230" r="150"/><circle cx="190" cy="230" r="100"/><circle cx="190" cy="230" r="50"/></g><path d="M40 330C110 330 140 130 190 130s80 200 150 200" fill="none" stroke="#fff" stroke-width="2.4"/><g fill="#C49A4F"><circle cx="190" cy="130" r="5"/></g></svg>
+      <b>LT</b>
+    </div>
+    <div>
+      <div class="eyebrow rv"><h2 class="sec-title"><span class="fr">À propos <em>de moi</em></span><span class="en">About <em>me</em></span></h2></div>
+      <p><span class="fr">Je viens de Douala, au Cameroun, et je poursuis aujourd'hui mes études en France. Les mathématiques ont toujours été ma base. Ce qui m'a donné envie de continuer, c'est de les voir servir à des données réelles, et surtout à des données de santé : derrière chaque ligne d'un tableau, il y a une personne. Je me forme à la biostatistique pour travailler aux côtés de médecins et de chercheurs.</span><span class="en">I come from Douala, in Cameroon, and I am now continuing my studies in France. Mathematics has always been my foundation. What made me want to go further is seeing it applied to real data, and above all to health data: behind every row of a table there is a person. I am training in biostatistics to work alongside doctors and researchers.</span></p>
+      <div class="glance rv">
+        <span><b><span class="fr">Origine</span><span class="en">From</span></b> · <span class="fr">Douala, Cameroun</span><span class="en">Douala, Cameroon</span></span>
+        <span><b><span class="fr">Langues</span><span class="en">Languages</span></b> · <span class="fr">français, anglais</span><span class="en">French, English</span></span>
+        <span><b><span class="fr">Je cherche</span><span class="en">Looking for</span></b> · <span class="fr">un stage de 3 à 4 mois</span><span class="en">a 3 to 4 month internship</span></span>
+        <span><b><span class="fr">Disponible</span><span class="en">Available</span></b> · <span class="fr">dès le 19 avril 2027</span><span class="en">from 19 April 2027</span></span>
+      </div>
+      <div class="route rv" aria-label="Douala, Brest, Poitiers">
+        <svg viewBox="0 0 560 108" role="img"><path class="rp" d="M60 58C150 -6 230 -6 280 54S440 100 500 58"/><circle class="rd" cx="60" cy="58" r="7"/><circle class="rd" cx="280" cy="54" r="7"/><circle class="rd2" cx="500" cy="58" r="7"/>
+          <text class="rl" x="60" y="86" text-anchor="middle">Douala</text><text class="rs" x="60" y="100" text-anchor="middle">Cameroun</text>
+          <text class="rl" x="280" y="86" text-anchor="middle">Brest</text><text class="rs" x="280" y="100" text-anchor="middle">Bretagne</text>
+          <text class="rl" x="500" y="86" text-anchor="middle">Poitiers</text><text class="rs" x="500" y="100" text-anchor="middle">Nouvelle-Aquitaine</text></svg>
+        <p class="sec-sub" style="margin:6px 0 0;font-size:13px"><span class="fr">Douala est la capitale économique du Cameroun, en Afrique centrale, et son grand port. Brest, elle aussi, est une ville de port, à l'ouest de la France.</span><span class="en">Douala is the economic capital of Cameroon, in Central Africa, and its main port. Brest is also a port city, in the west of France.</span></p>
+      </div>
+      <div class="tl">
+        <div class="st rv"><div class="when"><span>2019 – 2023</span><i><span class="fr">Cameroun</span><span class="en">Cameroon</span></i></div>
+          <h3>Douala</h3><p class="sub"><span class="fr">Licence puis master 1 en mathématiques économiques</span><span class="en">Bachelor's then first-year master's in mathematical economics</span></p>
+          <div class="lbl"><span class="fr">Ce que j'y ai appris</span><span class="en">What I learned</span></div>
+          <ul><li><span class="fr">Les bases solides : probabilités, statistique, économétrie.</span><span class="en">Solid foundations: probability, statistics, econometrics.</span></li><li><span class="fr">Modéliser un phénomène réel avec des équations et des données.</span><span class="en">Modelling a real-world phenomenon with equations and data.</span></li></ul></div>
+        <div class="st rv"><div class="when"><span>2024 – 2026</span><i><span class="fr">France</span><span class="en">France</span></i></div>
+          <h3>Brest</h3><p class="sub"><span class="fr">Master d'actuariat à l'EURIA (Université de Bretagne Occidentale)</span><span class="en">Actuarial master at EURIA (Université de Bretagne Occidentale)</span></p>
+          <div class="lbl"><span class="fr">Ce que j'y ai appris</span><span class="en">What I learned</span></div>
+          <ul><li><span class="fr">Travailler sur de vraies données, dont celles d'une mutuelle de santé (projet Capital Santé).</span><span class="en">Working on real data, including a health insurer's (Capital Santé project).</span></li><li><span class="fr">Programmer en R et SAS, et défendre un rapport à l'oral.</span><span class="en">Programming in R and SAS, and defending a report orally.</span></li><li><span class="fr">Travailler en équipe sur des projets longs.</span><span class="en">Working in a team on long projects.</span></li></ul></div>
+        <div class="st rv now"><div class="when"><span>2026 – <span class="fr">aujourd'hui</span><span class="en">today</span></span><i><span class="fr">France</span><span class="en">France</span></i></div>
+          <h3>Poitiers</h3><p class="sub"><span class="fr">Master 1 Statistique et Données du Vivant (Université de Poitiers)</span><span class="en">Master 1 in Statistics and Life Data (Université de Poitiers)</span></p>
+          <div class="lbl"><span class="fr">Ce que j'y apprends</span><span class="en">What I am learning</span></div>
+          <ul><li><span class="fr">L'épidémiologie et la lecture critique d'articles de santé publique.</span><span class="en">Epidemiology and critical reading of public-health articles.</span></li><li><span class="fr">L'analyse de données du vivant (par exemple la qualité de tourbières, étudiée avec une ACP).</span><span class="en">Analysing life-science data (for example peatland quality, studied with a PCA).</span></li></ul></div>
+        <div class="st rv"><div class="when"><span class="fr">En parallèle</span><span class="en">Alongside</span><i><span class="fr">1 an</span><span class="en">1 year</span></i></div>
+          <h3><span class="fr">Grande distribution</span><span class="en">Large-scale retail</span></h3><p class="sub"><span class="fr">Employée au rayon poissonnerie, E.Leclerc</span><span class="en">Fish counter assistant, E.Leclerc</span></p>
+          <ul><li><span class="fr">Hygiène, rigueur et travail en équipe.</span><span class="en">Hygiene, rigour and teamwork.</span></li><li><span class="fr">Contact quotidien avec les clients.</span><span class="en">Daily contact with customers.</span></li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJETS -->
+<section id="projets">
+  <div class="eyebrow rv"><h2 class="sec-title"><em class="fr">Mes</em><em class="en">My</em> <span class="fr">Projets</span><span class="en">Projects</span></h2></div>
+  <p class="sec-sub rv"><span class="fr">Six études menées en statistique, actuariat et santé. Cliquez sur un projet pour lire la question, la démarche et les résultats.</span><span class="en">Six studies in statistics, actuarial science and health. Open a project to read the question, the approach and the results.</span></p>
+  <div class="proj-grid" id="grid"></div>
+</section>
+
+<!-- COMPETENCES -->
+<section id="competences">
+  <div class="eyebrow rv"><h2 class="sec-title"><em class="fr">Mes</em><em class="en">My</em> <span class="fr">Compétences</span><span class="en">Skills</span></h2></div>
+  <div class="skills" id="skills"></div>
+</section>
+
+<!-- CV -->
+<section id="cv">
+  <div class="cv rv">
+    <div class="sheet"><img src="images/cv_apercu.jpg" alt="Aperçu du CV de Liza Tabah / Preview of Liza Tabah's CV" width="909" height="1287"></div>
+    <div>
+      <h2><span class="fr">Mon CV, sur une page</span><span class="en">My CV, on one page</span></h2>
+      <p><span class="fr">Formation, projets académiques et expérience professionnelle, en mots simples. Je recherche un stage de 3 à 4 mois en biostatistique, disponible dès le 19 avril 2027.</span><span class="en">Education, academic projects and work experience, in plain words. I am looking for a 3 to 4 month biostatistics internship, available from 19 April 2027. The CV is written in French.</span></p>
+      <a class="btn" href="CV_Liza_Tabah_Biostatistique.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span class="fr">Ouvrir le CV (PDF)</span><span class="en">Open the CV (PDF)</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact rv">
+    <div class="eyebrow rv" style="justify-content:center"><h2 class="sec-title"><span class="fr">Travaillons <em>ensemble</em></span><span class="en">Let's work <em>together</em></span></h2></div>
+    <p><span class="fr">Vous avez une offre de stage en biostatistique ou une question sur l'un de mes projets ? Écrivez-moi.</span><span class="en">Do you have a biostatistics internship, or a question about one of my projects? Write to me.</span></p>
+    <div class="mail"><code id="addr">lizatabah@gmail.com</code><button class="btn line" id="copy" type="button"><span class="fr">Copier l'adresse</span><span class="en">Copy address</span></button></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="foot"><q class="fr">Les données d'aujourd'hui, les décisions de demain.</q><q class="en">Today's data, tomorrow's decisions.</q><small>© 2026 Liza Tabah · Poitiers</small></div></footer>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal" id="modal"></div></div>
+
+<script>
+(function(){
+var LANG='fr';
+try{var s=localStorage.getItem('lt-lang'); if(s==='en'||s==='fr')LANG=s;}catch(e){}
+function t(o){return (o&&typeof o==='object'&&!Array.isArray(o))?(o[LANG]||o.fr):o}
+
+/* ---- décor hero : barres et double hélice (animée) ---- */
+var REDUCED=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var root=document.documentElement; root.classList.add('js');
+(function(){
+  var ns='http://www.w3.org/2000/svg', bars=document.getElementById('bars'), hx=document.getElementById('helix');
+  [38,64,52,92,120,150,176].forEach(function(h,i){var r=document.createElementNS(ns,'rect');r.setAttribute('x',328+i*20);r.setAttribute('y',330-h);r.setAttribute('width',12);r.setAttribute('height',h);r.setAttribute('rx',2);r.setAttribute('opacity',.55+i*.06);
+    r.setAttribute('style','transform-box:fill-box;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,.7,.2,1) '+(1.2+i*.12)+'s backwards');bars.appendChild(r);});
+  function draw(ph){var a='',b='',rungs='';
+    for(var y=0;y<=400;y+=4){var q=y/42+ph,x1=508+Math.sin(q)*30,x2=508-Math.sin(q)*30;a+=(y?'L':'M')+x1.toFixed(1)+' '+(70+y)+' ';b+=(y?'L':'M')+x2.toFixed(1)+' '+(70+y)+' ';}
+    for(var k=0;k<=400;k+=21){var p=k/42+ph,xa=508+Math.sin(p)*30,xb=508-Math.sin(p)*30;rungs+='<line x1="'+xa.toFixed(1)+'" y1="'+(70+k)+'" x2="'+xb.toFixed(1)+'" y2="'+(70+k)+'" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>';}
+    hx.innerHTML=rungs+'<path d="'+a+'" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3.5" stroke-linecap="round"/><path d="'+b+'" fill="none" stroke="#BFE4E0" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round"/>';}
+  draw(0);
+  if(!REDUCED){var ph=0,last=0,vis=true;
+    if('IntersectionObserver' in window){new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(hx.ownerSVGElement);}
+    (function tick(ts){if(vis&&!document.hidden&&ts-last>34){ph+=.03;draw(ph);last=ts}requestAnimationFrame(tick)})(0);}
+})();
+
+/* ---- apparition au défilement ---- */
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){show(e.target);io.unobserve(e.target)}})},{threshold:.1,rootMargin:'0px 0px -5% 0px'}):null;
+function show(el){el.classList.add('in');var d=parseInt(el.style.getPropertyValue('--d'))||0;setTimeout(function(){el.classList.remove('rv','in')},1200+d)}
+function observe(){document.querySelectorAll('.rv:not([data-o])').forEach(function(el){el.setAttribute('data-o','1');if(io&&!REDUCED)io.observe(el);else show(el)})}
+
+/* ---- thème clair / sombre ---- */
+(function(){var btn=document.getElementById('theme');
+  try{var st=localStorage.getItem('lt-theme');if(st==='dark'||st==='light')root.setAttribute('data-theme',st)}catch(e){}
+  btn.addEventListener('click',function(){var cur=root.getAttribute('data-theme');if(!cur)cur=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';var nx=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nx);try{localStorage.setItem('lt-theme',nx)}catch(e){}});
+})();
+
+/* ---- barre de progression ---- */
+var prog=document.getElementById('prog');
+function onProg(){var h=document.documentElement.scrollHeight-window.innerHeight;prog.style.transform='scaleX('+(h>0?Math.min(1,window.scrollY/h):0)+')'}
+window.addEventListener('scroll',onProg,{passive:true});onProg();
+
+
+/* ---- nom en lettres animées ---- */
+(function(){var h=document.getElementById('name');if(!h)return;var tx=h.textContent;h.textContent='';var i=0;
+  for(var k=0;k<tx.length;k++){var sp=document.createElement('span');sp.className='ch';sp.setAttribute('aria-hidden','true');sp.style.setProperty('--i',i++);sp.textContent=tx[k]===' '?' ':tx[k];if(REDUCED)sp.style.animation='none';h.appendChild(sp);}
+})();
+
+/* ---- parallaxe douce + lueur dans l'accueil ---- */
+(function(){var hero=document.getElementById('accueil');if(!hero||REDUCED)return;var fcs=hero.querySelectorAll('.fc');
+  hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5;
+    hero.style.setProperty('--sx',((nx+.5)*100)+'%');hero.style.setProperty('--sy',((ny+.5)*100)+'%');
+    fcs.forEach(function(f){var d=parseFloat(f.getAttribute('data-d'))||10;f.style.setProperty('--px',(nx*d)+'px');f.style.setProperty('--py',(ny*d)+'px')})});
+})();
+
+/* ---- compteurs ---- */
+(function(){var els=document.querySelectorAll('.kpi b');
+  function fmt(n){return new Intl.NumberFormat(LANG==='fr'?'fr-FR':'en-GB').format(n)}
+  function run(el){var n=parseInt(el.getAttribute('data-n'),10),t0=null,dur=1700;
+    function step(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(n*e));if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+  if(REDUCED||!('IntersectionObserver' in window))return;
+  var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){run(e.target);o.unobserve(e.target)}})},{threshold:.6});
+  els.forEach(function(el){o.observe(el)});
+})();
+
+/* ---- projets ---- */
+var P=[
+{id:'mousses',feat:true,year:'2026',img:'images/mousses_acp.png',
+ tag:{fr:'Projet à la une',en:'Featured project'},
+ title:{fr:'Retrouver les résultats d\'un article scientifique',en:'Recovering the results of a scientific paper'},
+ short:{fr:'Analyse de 90 échantillons de mousses de tourbières, et une erreur de signe repérée dans l\'article.',en:'Analysis of 90 peatland moss samples, and a sign error spotted in the paper.'},
+ chips:['R','ACP','FactoMineR'],
+ kick:{fr:'Master 1 · Université de Poitiers · 2026',en:'Master 1 · University of Poitiers · 2026'},
+ q:{fr:'Peut-on retrouver les résultats d\'un article scientifique à partir de ses données ?',en:'Can we recover the results of a scientific paper from its data?'},
+ did:{fr:['J\'ai repris les données de 90 échantillons de mousses (15 espèces, 4 sous-genres) et refait les calculs de l\'article.','J\'ai repéré une erreur de signe dans l\'un des tableaux publiés : une corrélation indiquée à −0,004 vaut en réalité 0,004.','J\'ai résumé les données avec une analyse en composantes principales : deux axes expliquent 73,6 % de l\'information (74 % dans l\'article).','Certains sous-genres ont des litières riches en composés chimiques résistants, d\'autres en sont pauvres, ce qui confirme les conclusions de l\'article.','Seconde étude : la répartition de près de 30 000 élèves de la voie professionnelle selon les académies, par analyse factorielle des correspondances (84 % de l\'information sur deux axes).'],
+  en:['I took the data from 90 moss samples (15 species, 4 subgenera) and redid the paper\'s calculations.','I spotted a sign error in one of the published tables: a correlation reported as −0.004 is actually 0.004.','I summarised the data with a principal component analysis: two axes explain 73.6% of the information (74% in the paper).','Some subgenera have litter rich in decay-resistant compounds, others are poor in them, which supports the paper\'s conclusions.','Second study: the distribution of nearly 30,000 vocational students across school districts, using a correspondence analysis (84% of the information on two axes).']},
+ stats:[{n:'90',l:{fr:'échantillons de mousses analysés',en:'moss samples analysed'}},{n:'73,6 %',l:{fr:'de l\'information résumée sur 2 axes',en:'of the information summarised on 2 axes'}},{n:'1',l:{fr:'erreur repérée dans l\'article publié',en:'error spotted in the published paper'}}],
+ cap:{fr:'Cercle des corrélations de l\'ACP sur les cinq métabolites (figure de mon rapport).',en:'Correlation circle of the PCA on the five metabolites (figure from my report).'},
+ tools:'R · FactoMineR · ggplot',
+ files:{rep:'rapports/Mousses_ACP_rapport.pdf',art:'https://doi.org/10.1007/s11104-018-3579-8'}},
+{id:'capital',year:'2025',img:'images/capital_cri.png',deco:'capital',
+ tag:{fr:'Actuariat · Santé',en:'Actuarial · Health'},
+ title:{fr:'« Capital Santé » : concevoir un produit de mutuelle',en:'"Capital Santé": designing a health insurance product'},
+ short:{fr:'Quel montant annuel proposer, et à quel prix ?',en:'What yearly amount to offer, and at what price?'},
+ kick:{fr:'Bureau d\'études pour Inizys Mutuelle · EURIA · équipe de 3 · soutenu le 21 mai 2025',en:'Consulting study for Inizys Mutuelle · EURIA · team of 3 · defended 21 May 2025'},
+ q:{fr:'Comment rendre une mutuelle plus lisible ? L\'idée : remplacer les tableaux de remboursements par un capital unique par an. Quel montant proposer, et à quel prix ?',en:'How can health insurance be made easier to understand? The idea: replace reimbursement tables with a single annual capital. What amount should be offered, and at what price?'},
+ did:{fr:['Nous avons étudié les remboursements réels de la mutuelle (années 2022 et 2023).','Nous avons cherché le meilleur équilibre entre « bien couvrir » et « rester abordable » : un plafond d\'environ 2 000 € par an couvre 95 % des assurés, et ce résultat est stable d\'une année à l\'autre.','Environ 1 400 à 1 600 assurés par an dépassent ce plafond. Nous y avons trouvé 3 profils types : hospitalisations lourdes, soins dentaires coûteux, soins variés et nombreux, avec une garantie adaptée pour chacun.','Nous avons calculé un prix annuel moyen (environ 425 à 515 € selon la méthode), puis des tarifs par tranche d\'âge pour que le prix soit plus juste.'],
+  en:['We studied the insurer\'s real reimbursements (years 2022 and 2023).','We looked for the best balance between "well covered" and "affordable": a ceiling of about €2,000 per year covers 95% of policyholders, and the result is stable from one year to the next.','About 1,400 to 1,600 policyholders a year exceed that ceiling. We found 3 typical profiles: heavy hospital stays, costly dental care, many varied treatments, with a suitable cover for each.','We calculated an average annual price (about €425 to €515 depending on the method), then prices by age group to make the price fairer.']},
+ stats:[{n:'≈ 2 000 €',l:{fr:'de plafond annuel couvrant 95 % des assurés',en:'yearly ceiling covering 95% of policyholders'}},{n:'3',l:{fr:'profils types d\'assurés repérés',en:'typical policyholder profiles found'}},{n:'2',l:{fr:'années de données réelles étudiées',en:'years of real data studied'}}],
+ cap:{fr:'Évolution de l\'indice composite de risque selon le niveau de couverture : il est maximal à 95 %.',en:'Composite risk index by coverage level: it peaks at 95%.'},
+ note:{fr:'Les données appartiennent à la mutuelle et sont confidentielles : elles ne sont pas publiées.',en:'The data belongs to the insurer and is confidential: it is not published.'},
+ tools:'R · Excel · VaR · TVaR · Stop-Loss · K-means'},
+{id:'banque',year:'2025',img:'images/banque_importance.png',deco:'banque',
+ tag:{fr:'Machine learning',en:'Machine learning'},
+ title:{fr:'Prédire qui souscrira à une offre bancaire',en:'Predicting who will take a bank offer'},
+ short:{fr:'45 211 clients, 13 % de « oui » : repérer les vrais intéressés.',en:'45,211 customers, 13% "yes": spotting the truly interested.'},
+ kick:{fr:'EURIA · Data mining · 2025',en:'EURIA · Data mining · 2025'},
+ q:{fr:'Parmi 45 211 clients d\'une banque, lesquels vont accepter un dépôt à terme ?',en:'Among 45,211 bank customers, which ones will accept a term deposit?'},
+ did:{fr:['Le piège : seulement 13,3 % des clients avaient dit oui. Un modèle qui répond toujours « non » aurait raison 87 fois sur 100, mais ne servirait à rien.','J\'ai reconstitué les informations manquantes et rééquilibré les données pour que les modèles apprennent à repérer les vrais intéressés.','J\'ai comparé six méthodes : régression logistique, Lasso, arbre de décision, forêt aléatoire, XGBoost et AdaBoost.','Meilleur résultat : la forêt aléatoire avec rééquilibrage détecte 90 % des clients intéressés (score F1 de 0,93).','Variables les plus influentes : la durée de l\'appel, le crédit immobilier et le mois du contact. Limite : la durée de l\'appel n\'est connue qu\'après l\'appel, donc elle aide à comprendre mais pas à choisir qui appeler.'],
+  en:['The catch: only 13.3% of customers had said yes. A model that always answers "no" would be right 87 times out of 100, but would be useless.','I reconstructed the missing information and rebalanced the data so the models would learn to spot the truly interested customers.','I compared six methods: logistic regression, Lasso, decision tree, random forest, XGBoost and AdaBoost.','Best result: the random forest with rebalancing detects 90% of interested customers (F1 score of 0.93).','Most influential variables: call duration, having a mortgage, and the month of contact. Limitation: call duration is only known after the call, so it helps to understand the data but not to decide whom to call.']},
+ stats:[{n:'45 211',l:{fr:'clients et 17 informations par client',en:'customers and 17 variables each'}},{n:'13,3 %',l:{fr:'seulement avaient accepté l\'offre',en:'had actually accepted the offer'}},{n:'90 %',l:{fr:'des clients intéressés détectés',en:'of interested customers detected'}}],
+ cap:{fr:'Importance des variables selon le modèle XGBoost.',en:'Variable importance in the XGBoost model.'},
+ tools:'R · MICE · SMOTE · ROSE · AUC · F1',
+ files:{rep:'rapports/Banque_souscription_rapport.pdf',code:'code/Banque_souscription.R.txt'}},
+{id:'epi',year:'2026',
+ tag:{fr:'Épidémiologie',en:'Epidemiology'},
+ title:{fr:'Lecture critique d\'une enquête de santé publique',en:'Critical reading of a public health survey'},
+ short:{fr:'Parler de son mal-être : jusqu\'où peut-on croire l\'enquête ?',en:'Talking about distress: how far can the survey be trusted?'},
+ deco:'epi',
+ kick:{fr:'Master 1 · Épidémiologie · travail de groupe · 2026',en:'Master 1 · Epidemiology · group work · 2026'},
+ q:{fr:'Que nous apprend une grande enquête sur les personnes qui parlent de leur mal-être, et jusqu\'où peut-on lui faire confiance ?',en:'What does a large survey tell us about people who talk about their psychological distress, and how far can we trust it?'},
+ did:{fr:['Nous avons étudié un article du Bulletin épidémiologique hebdomadaire (Santé publique France, enquête CoviPrev) : sur 8 010 personnes interrogées, 2 919 avaient ressenti un mal-être, et environ une sur deux en avait parlé à quelqu\'un.','Nous avons résumé la méthode et les résultats, puis discuté les limites : enquête faite à un seul moment (impossible de conclure à une cause), participants recrutés sur internet (échantillon pas représentatif de tous), définition floue du « mal-être ».','Nous avons expliqué pourquoi les auteurs utilisent un modèle de Poisson plutôt qu\'une régression logistique : quand l\'événement est fréquent (ici 51 %), l\'odds ratio exagère le risque.','Nous avons recalculé quelques valeurs de l\'article à partir de ses tableaux : elles sont cohérentes.','Rapport écrit et présentation orale de 10 minutes.'],
+  en:['We studied an article from the Bulletin épidémiologique hebdomadaire (Santé publique France, CoviPrev survey): of 8,010 people surveyed, 2,919 had felt distress, and about one in two had talked to someone about it.','We summarised the method and results, then discussed the limits: a survey at a single point in time (no conclusion about causes), participants recruited online (not representative of everyone), a vague definition of "distress".','We explained why the authors use a Poisson model rather than logistic regression: when an event is common (here 51%), the odds ratio exaggerates the risk.','We recalculated a few values from the article\'s tables: they are consistent.','Written report and 10-minute oral presentation.']},
+ stats:[{n:'8 010',l:{fr:'personnes interrogées dans l\'enquête étudiée',en:'people surveyed in the study analysed'}},{n:'51 %',l:{fr:'en avaient parlé à quelqu\'un (résultat de l\'article)',en:'had talked to someone (result of the article)'}},{n:'10 min',l:{fr:'de présentation orale en groupe',en:'group oral presentation'}}],
+ tools:{fr:'Lecture critique · interprétation de modèles · communication orale',en:'Critical reading · interpreting models · oral communication'},
+ files:{rep:'rapports/Epidemiologie_BEH_rapport.pdf'}},
+{id:'prov',year:'2026',
+ tag:{fr:'Actuariat',en:'Actuarial'},
+ title:{fr:'Combien mettre de côté pour payer des sinistres futurs ?',en:'How much to set aside for future claims?'},
+ short:{fr:'Environ 18,6 M€, avec une incertitude mesurée.',en:'About €18.6M, with a measured uncertainty.'},
+ deco:'prov',
+ kick:{fr:'Master 2 Actuariat · EURIA · groupe de 5 · 2026',en:'Master 2 Actuarial Science · EURIA · group of 5 · 2026'},
+ q:{fr:'Une mutuelle doit mettre de l\'argent de côté pour payer des sinistres déjà survenus mais pas encore réglés. Combien, et avec quelle marge d\'incertitude ?',en:'An insurer has to set money aside to pay claims that have already happened but are not yet settled. How much, and with what margin of uncertainty?'},
+ did:{fr:['Nous sommes partis de 10 ans de paiements de sinistres d\'une assurance de responsabilité civile (2015 à 2024).','Une méthode statistique (modèle log-normal de Christophides) prévoit les paiements à venir : il faut mettre de côté environ 18,6 millions d\'euros, à moins de 1 % de la méthode classique de comparaison.','Nous avons mesuré l\'incertitude avec deux techniques, dont 10 000 simulations : environ 2,9 millions d\'euros, soit 16 % du montant.','Pour couvrir 3 scénarios sur 4, il faudrait viser environ 20 millions d\'euros, soit une marge de sécurité d\'environ 10 %.'],
+  en:['We started from 10 years of claim payments on a liability insurance line (2015 to 2024).','A statistical method (the log-normal Christophides model) forecasts future payments: about €18.6 million needs to be set aside, within 1% of the classic comparison method.','We measured the uncertainty with two techniques, including 10,000 simulations: about €2.9 million, or 16% of the amount.','To cover 3 scenarios out of 4, the target would be about €20 million, a safety margin of about 10%.']},
+ stats:[{n:'≈ 18,6 M€',l:{fr:'à mettre de côté (meilleure estimation)',en:'to set aside (best estimate)'}},{n:'16 %',l:{fr:'d\'incertitude mesurée sur ce montant',en:'uncertainty measured on that amount'}},{n:'10 000',l:{fr:'simulations (bootstrap)',en:'simulations (bootstrap)'}}],
+ tools:'R · Excel · régression · bootstrap',
+ files:{rep:'rapports/Provisions_Non_Vie_rapport.pdf',code:'code/Provisions_Non_Vie.R.txt'}},
+{id:'sas',year:'2024',wide:true,
+ tag:{fr:'Finance quantitative',en:'Quantitative finance'},
+ title:{fr:'Deux façons de se couvrir sur l\'action Apple',en:'Two ways to hedge Apple stock'},
+ short:{fr:'Delta-Hedging contre Risk Reversal, comparés sur 5 000 scénarios simulés.',en:'Delta-Hedging versus Risk Reversal, compared over 5,000 simulated scenarios.'},
+ deco:'sas',
+ kick:{fr:'EURIA · Finance quantitative · groupe de 3 · 2024',en:'EURIA · Quantitative finance · group of 3 · 2024'},
+ q:{fr:'Deux façons de se protéger contre les variations de prix d\'une action (« Delta-Hedging » et « Risk Reversal ») : laquelle fonctionne le mieux ?',en:'Two ways of protecting against price changes in a stock ("Delta-Hedging" and "Risk Reversal"): which one works better?'},
+ did:{fr:['Nous avons simulé 5 000 évolutions possibles du prix de l\'action Apple, à partir des vrais cours (Yahoo Finance).','Nous avons calculé le prix des options (modèle de Black-Scholes) et mis en place les deux stratégies, en tenant compte des frais de transaction.','Nous avons comparé leurs résultats : gains, rapport rendement/risque (ratio de Sharpe) et perte maximale probable à 95 % (VaR).'],
+  en:['We simulated 5,000 possible price paths for Apple stock, based on real prices (Yahoo Finance).','We calculated option prices (Black-Scholes model) and set up both strategies, taking transaction costs into account.','We compared their results: gains, return-to-risk ratio (Sharpe ratio) and maximum likely loss at 95% (VaR).']},
+ stats:[{n:'5 000',l:{fr:'trajectoires de prix simulées',en:'simulated price paths'}},{n:'2',l:{fr:'stratégies de couverture comparées',en:'hedging strategies compared'}},{n:'SAS',l:{fr:'langage utilisé pour tout le projet',en:'language used for the whole project'}}],
+ tools:'SAS · Black-Scholes · Sharpe · VaR',
+ files:{code:'code/Hedging_Strategies.sas.txt'}}
+];
+
+var DECO={
+ capital:'<svg class="deco" viewBox="0 0 150 120" aria-hidden="true"><path d="M8 100C40 100 50 20 80 20S120 100 142 100V104H8Z" fill="#BFE4E0" opacity=".7"/><path d="M8 100C40 100 50 20 80 20S110 100 142 100" fill="none" stroke="#1B8A8F" stroke-width="2.4"/><path d="M104 22V104" stroke="#C49A4F" stroke-width="2" stroke-dasharray="4 4"/><path d="M104 100C112 100 125 100 142 100V104H104Z" fill="#C49A4F" opacity=".55"/></svg>',
+ banque:'<svg class="deco" viewBox="0 0 150 120" aria-hidden="true"><g fill="#BFE4E0"><rect x="30" y="12" width="112" height="12" rx="3" fill="#1B8A8F"/><rect x="30" y="32" width="84" height="12" rx="3"/><rect x="30" y="52" width="52" height="12" rx="3"/><rect x="30" y="72" width="34" height="12" rx="3"/><rect x="30" y="92" width="20" height="12" rx="3"/></g></svg>',
+
+ epi:'<svg class="deco" viewBox="0 0 150 120" aria-hidden="true"><path d="M76 8V108" stroke="#C49A4F" stroke-width="1.6" stroke-dasharray="4 4"/><g stroke="#1B8A8F" stroke-width="2.4" fill="none"><path d="M40 20H100M56 44H132M24 68H84M70 92H138"/></g><g fill="#0B4F55"><rect x="67" y="16" width="8" height="8"/><rect x="90" y="40" width="8" height="8"/><rect x="50" y="64" width="8" height="8"/><rect x="100" y="88" width="8" height="8"/></g></svg>',
+ prov:'<svg class="deco" viewBox="0 0 150 120" aria-hidden="true"><path d="M10 88L50 76L90 58L142 30V96L90 74L50 82L10 92Z" fill="#BFE4E0" opacity=".75"/><path d="M10 90L50 79L90 66L142 63" fill="none" stroke="#1B8A8F" stroke-width="2.6"/><path d="M142 30V96" stroke="#C49A4F" stroke-width="2"/></svg>',
+ sas:'<svg class="deco" viewBox="0 0 150 150" style="width:200px" aria-hidden="true"><g fill="none" stroke="#1B8A8F" stroke-width="1.6" opacity=".6"><path d="M0 100C30 70 40 120 70 80S110 40 150 20"/><path d="M0 120C30 90 50 130 80 100S120 70 150 50"/><path d="M0 80C30 60 50 90 80 60S120 30 150 10"/></g></svg>'
+};
+
+var grid=document.getElementById('grid');
+grid.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.card');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
+function renderGrid(){
+  grid.innerHTML='';
+  P.forEach(function(p,i){
+    var b=document.createElement('button');b.type='button';
+    b.className='card rv'+(p.feat?' feat':'')+(p.wide?' wide':'');b.style.setProperty('--d',(i*80)+'ms');
+    b.setAttribute('data-id',p.id);
+    var h='<span class="tag'+(p.feat?' gold':'')+'">'+t(p.tag)+'</span><h3>'+t(p.title)+'</h3><p>'+t(p.short)+'</p>';
+    if(p.feat){h+='<div class="chips">'+p.chips.map(function(c){return '<span class="chip">'+c+'</span>'}).join('')+'</div><div class="fig"><img src="'+p.img+'" alt="'+t(p.cap)+'"></div>';}
+    else if(p.deco){h+=DECO[p.deco];}
+    h+='<span class="more">'+(LANG==='fr'?'En savoir plus':'Read more')+' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+    b.innerHTML=h;
+    b.addEventListener('click',function(){openP(p.id)});
+    grid.appendChild(b);
+  });
+}
+
+/* ---- modale ---- */
+var ov=document.getElementById('ov'),modal=document.getElementById('modal'),current=null,lastFocus=null;
+function openP(id){
+  var p=P.filter(function(x){return x.id===id})[0];if(!p)return;current=id;lastFocus=document.activeElement;
+  var h='<button class="x" id="xb" aria-label="'+(LANG==='fr'?'Fermer':'Close')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 5l14 14M19 5L5 19"/></svg></button>';
+  h+='<div class="kick">'+t(p.kick)+'</div><h3 id="mt">'+t(p.title)+'</h3>';
+  h+='<h4>'+(LANG==='fr'?'La question':'The question')+'</h4><p>'+t(p.q)+'</p>';
+  h+='<div class="stats">'+p.stats.map(function(s){return '<div class="stat"><b>'+s.n+'</b><span>'+t(s.l)+'</span></div>'}).join('')+'</div>';
+  h+='<h4>'+(LANG==='fr'?'Ce que j\'ai fait':'What I did')+'</h4><ul>'+t(p.did).map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
+  if(p.img){h+='<figure class="mfig"><img src="'+p.img+'" alt="'+t(p.cap)+'"><figcaption>'+t(p.cap)+'</figcaption></figure>';}
+  if(p.note){h+='<div class="note">'+t(p.note)+'</div>';}
+  h+='<h4>'+(LANG==='fr'?'Outils et méthodes':'Tools and methods')+'</h4><p>'+t(p.tools)+'</p>';
+  if(p.files){var ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+    h+='<h4>'+(LANG==='fr'?'Rapport et documents':'Report and documents')+'</h4><div class="mfiles">';
+    if(p.files.rep)h+='<a class="btn fill" href="'+p.files.rep+'" target="_blank" rel="noopener">'+ic+(LANG==='fr'?'Lire le rapport (PDF)':'Read the report (PDF)')+'</a>';
+    if(p.files.art)h+='<a class="btn line" href="'+p.files.art+'" target="_blank" rel="noopener">'+ic+(LANG==='fr'?'Article étudié (DOI)':'Article studied (DOI)')+'</a>';
+    if(p.files.code)h+='<a class="btn line" href="'+p.files.code+'" target="_blank" rel="noopener">'+ic+(LANG==='fr'?'Voir le code':'View the code')+'</a>';
+    h+='</div>'+(p.id==='mousses'?'':'<p class="fnote">'+(LANG==='fr'?'Projet de groupe : les noms des camarades ont été retirés. Les données ne sont pas incluses.':'Group project: classmates\' names removed. Data not included.')+'</p>');}
+  modal.innerHTML=h;ov.classList.add('open');document.body.style.overflow='hidden';
+  document.getElementById('xb').addEventListener('click',closeP);document.getElementById('xb').focus();
+}
+function closeP(){ov.classList.remove('open');document.body.style.overflow='';current=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+ov.addEventListener('click',function(e){if(e.target===ov)closeP()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&current)closeP()});
+
+/* ---- compétences ---- */
+var SK=[
+ {i:'R',n:'R',d:{fr:'Analyse et graphiques',en:'Analysis and graphics'},l:4},
+ {i:'Py',n:'Python',d:{fr:'Analyse de données',en:'Data analysis'},l:3},
+ {i:'SAS',n:'SAS',d:{fr:'Intermédiaire',en:'Intermediate'},l:3},
+ {i:'Σ',n:{fr:'Statistiques',en:'Statistics'},d:{fr:'Tests, régression, ACP',en:'Tests, regression, PCA'},l:4},
+ {i:'Ep',n:{fr:'Épidémiologie',en:'Epidemiology'},d:{fr:'En formation à Poitiers',en:'Studying in Poitiers'},l:2},
+ {i:'ML',n:'Machine learning',d:{fr:'Prédiction et classification',en:'Prediction and classification'},l:3},
+ {i:'Xl',n:'Excel',d:{fr:'Intermédiaire',en:'Intermediate'},l:3},
+ {i:'SQL',n:'SQL',d:{fr:'Débutant',en:'Beginner'},l:1},
+ {i:'BI',n:'Power BI',d:{fr:'Débutant',en:'Beginner'},l:1}
+];
+function renderSkills(){
+  document.getElementById('skills').innerHTML=SK.map(function(s){
+    var bars='';for(var k=1;k<=4;k++)bars+='<i class="'+(k<=s.l?'on':'')+'"></i>';
+    return '<div class="sk rv"><div class="ic">'+s.i+'</div><b>'+t(s.n)+'</b><span>'+t(s.d)+'</span><div class="lvl" aria-hidden="true">'+bars+'</div></div>';
+  }).join('');
+}
+
+/* ---- langue ---- */
+function setLang(l){
+  LANG=l;document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l;
+  document.getElementById('bfr').setAttribute('aria-pressed',l==='fr');document.getElementById('ben').setAttribute('aria-pressed',l==='en');
+  try{localStorage.setItem('lt-lang',l)}catch(e){}
+  renderGrid();renderSkills();observe();if(current)openP(current);
+}
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-l'))})});
+
+/* ---- copie de l'adresse ---- */
+document.getElementById('copy').addEventListener('click',function(){
+  var a=document.getElementById('addr'),btn=this,orig=btn.innerHTML;
+  function ok(){btn.innerHTML=LANG==='fr'?'Adresse copiée':'Address copied';setTimeout(function(){btn.innerHTML=orig},1800)}
+  function sel(){var r=document.createRange();r.selectNodeContents(a);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}
+  try{navigator.clipboard.writeText(a.textContent).then(ok,sel)}catch(e){sel()}
+});
+
+/* ---- lien actif dans le menu ---- */
+var secs=['accueil','filiere','projets','apropos','cv','contact'];
+function onScroll(){var cur='accueil';secs.forEach(function(id){var el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=140)cur=id});
+  document.querySelectorAll('.links a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+cur)})}
+window.addEventListener('scroll',onScroll,{passive:true});
+
+setLang(LANG);onScroll();
+})();
+</script>
+
+</body>
+</html>
