@@ -1,0 +1,899 @@
+# Projet de groupe : prédiction de la souscription à un dépôt à terme
+# Le fichier de données basedataa.csv n'est pas inclus : placez-le dans le même dossier.
+
+########################## Les librairies utilisées ########################
+library(dplyr)
+library(mice)
+library(corrplot)
+library(ggplot2)
+library(glmnet)  
+library(pROC)    
+library(caret)       
+library(MLmetrics)   
+library(ROCR)
+library(vcd)
+library(pheatmap)
+library(smotefamily)
+library(ROSE)             
+library(rpart)
+library(rpart.plot)
+library(randomForest)
+library(ada)
+library(xgboost)
+
+############################################## Traitement et nettoyage de donnée #########################################
+#########################################################################################################################
+#########################################################################################################################
+
+############################################## Valeurs manquantes ############################################
+###############################################################################################################
+
+Base <- read.csv("basedataa.csv",sep = ";")
+# Remplacer les valeurs "unknown" par NA pour faciliter l'identification des valeurs manquantes
+data[data == "unknown"] <- NA
+
+# Calculer le nombre et ke pourcentage de valeurs manquantes par variable
+missing_count <- colSums(is.na(data))
+missing_percentage <- (missing_count / nrow(data)) * 100
+
+missing_table <- data.frame(
+  Variable = names(data),
+  Missing_Count = missing_count,
+  Missing_Percentage = missing_percentage
+)
+
+print(missing_table)
+#supression de la variable poutcome(87% des valeurs manquante)
+data <- data %>% select(-poutcome)
+
+#Application de la methode MICE pour traiter les valeurs manquantes 
+##les variables categorielles  en factor 
+set.seed(123)  # Fixer la graine pour la reproductibilité
+data$job=factor(data$job)
+data$marital=factor(data$marital)
+data$education=factor(data$education)
+data$default=factor(data$default)
+data$housing=factor(data$housing)
+data$loan=factor(data$loan)
+data$contact=factor(data$contact)
+data$month=factor(data$month)
+data$y=factor(data$y)
+mice_model <- mice(data, method = "pmm", m = 5)  # Méthode Predictive Mean Matching (pmm)
+df <- complete(mice_model)  # Récupérer les données imputées
+
+
+################################################# Valeurs aberrantes ########################################################
+#############################################################################################################################
+##Determination des valeurs aberantes
+
+# Fonction pour extraire les valeurs aberentes avec les methodes Ecart type, Z-Score et IQR
+aberante=function(x,k=3){
+  # Methode Ecart Type
+  #Calcul de la moyenne et de l'écart type
+  moyenne <- mean(x)
+  ecart_type <- sd(x)
+  va <- x[x < (moyenne - k * ecart_type) | x > (moyenne + k * ecart_type)]
+  #extraction valeurs aberentes positives
+  outs=va[va>0]
+  #extraction valeurs aberentes positives
+  outs1=va[va<0]
+  
+  # Methode Z-Score
+  # Calcul de la moyenne Zscore
+  z_scores <- scale(x)
+  va_z <- x[abs(z_scores) > 3]
+  outz=va_z[va_z>0]
+  outzs=va_z[va_z<0]
+  
+  # Calcul des quartiles et IQR
+  Q1 = quantile(x, 0.25)
+  Q3 = quantile(x, 0.75)
+  IQR_value =Q3 - Q1
+  lower_bound = Q1 - 2 * IQR_value
+  upper_bound = Q3 + 2 * IQR_value
+  va1 <- x[x < lower_bound | x > upper_bound]
+  out=va1[va1>0]
+  out1=va1[va1<0]
+  return(list(v_aberanteEcart=va,minva_positiveEcart=min(outs),maxva_positiveEcart=max(outs),va_negativeEcart=outs1,va_nombreEcart=length(va),v_aberanteZscore=va_z,va_negativeZscore=outzs,minva_positiveZscore=min(outz),va_nombreZscore=length(va_z),v_aberanteIQR=va1,va_negativeIQR=out1,minva_positiveIQR=min(out),va_nombreIQR=length(va1),maxva_positiveIQR=max(va1)))  
+}
+aberante(data$age)
+aberante(data$balance)
+
+################################################# Analyse Univarié########################################################
+#############################################################################################################################
+
+# Statistiques descriptives pour les variables numériques
+summary(select(df, age, balance, campaign, pdays, previous,duration))
+# Boîtes à moustaches pour détecter les valeurs aberrantes
+num_vars <- c("age", "balance", "campaign", "pdays", "previous","duration")
+par(mfrow = c(2, 3))
+for (var in num_vars) {
+  boxplot(df[[var]], main = paste("Boxplot de", var), col = "lightblue")
+}
+
+
+
+for (var in num_vars) {
+  p <- ggplot(df, aes(x = factor(1), y = .df[[var]])) +
+    geom_boxplot(alpha = 0.5, fill = "lightblue", outlier.colour = "red", outlier.shape = 16) +
+    geom_violin(alpha = 0.3, fill = "lightgreen") +
+    geom_jitter(width = 0.2, alpha = 0.5, color = "blue") +
+    labs(title = paste("Distribution de", var)) +
+    theme_minimal()
+  print(p)
+}
+# Afficher le graphique
+# Histogrammes des variables numériques
+par(mfrow = c(2, 3))
+for (var in num_vars) {
+  hist(df[[var]], main = paste("Histogramme de", var), col = "lightgreen", breaks = 30)
+}
+
+# Diagrammes en barres pour les variables catégoriques
+cat_vars <- c("job", "marital", "education", "default", "housing", "loan", "contact", "poutcome", "y")
+par(mfrow = c(3, 3))
+for (var in cat_vars) {
+  barplot(table(df[[var]]), main = paste("Répartition de", var), col = "lightcoral", las = 2)
+}
+
+
+
+################################################# Analyse bivariée########################################################
+#############################################################################################################################
+
+##Variable numerique
+
+# Sélectionner uniquement les variables numériques
+numeric_vars <- df[, sapply(df, is.numeric)]
+# Calculer la matrice de corrélation
+cor_matrix <- cor(numeric_vars, use = "complete.obs")
+
+# Afficher le heatmap des corrélations
+corrplot(cor_matrix, method = "color", type = "upper", tl.col = "black", tl.cex = 0.8)
+
+#graphe pour voir les modalite de y en fct des autres variables
+ggplot(df, aes(x = previous, fill = factor(y))) +
+  geom_bar(position = "dodge") +
+  scale_fill_manual(values = c("cyan3", "salmon")) + 
+  labs(x = "education", y = "Fréquence", fill = "y") +
+  ggtitle("Distribution de y par rapport à éducation")
+#default
+ggplot(df, aes(x = default, fill = factor(y))) +
+  geom_bar(position = "dodge") +
+  scale_fill_manual(values = c("cyan3", "salmon")) + 
+  labs(x = "default", y = "Fréquence", fill = "y") +
+  ggtitle("Distribution de y par rapport à default")
+#mariee ou non
+ggplot(df, aes(x = marital, fill = factor(y))) +
+  geom_bar(position = "dodge") +
+  scale_fill_manual(values = c("cyan3", "salmon")) + 
+  labs(x = "marital", y = "Fréquence", fill = "y") +
+  ggtitle("Distribution de y par rapport à marital")
+
+##Variables categorielles ( Corrélation Cramér V )
+
+# Sélectionner uniquement les variables catégorielles
+var_cat <- df[, sapply(df, is.factor) | sapply(df, is.character)]
+
+var_cat <- df.frame(lapply(var_cat, as.factor))
+
+# Initialiser une matrice pour stocker les coefficients de Cramér V
+correlation_matrix <- matrix(NA, ncol = ncol(var_cat), nrow = ncol(var_cat))
+
+# Remplir la matrice avec les valeurs de Cramér V
+for (i in 1:(ncol(var_cat) - 1)) {
+  for (j in (i + 1):ncol(var_cat)) {
+    table_contingence <- table(var_cat[[i]], var_cat[[j]]) 
+    cramer_value <- assocstats(table_contingence)$cramer  
+    correlation_matrix[i, j] <- cramer_value
+    correlation_matrix[j, i] <- cramer_value  
+  }
+}
+
+
+colnames(correlation_matrix) <- names(var_cat)
+rownames(correlation_matrix) <- names(var_cat)
+
+#  la matrice de corrélation
+print(correlation_matrix)
+
+# Tracer la heatmap avec pheatmap en affichant les valeurs de corrélation
+pheatmap(correlation_matrix, 
+         display_numbers = TRUE,  
+         color = colorRampPalette(c("blue", "white", "red"))(50), 
+         main = "Heatmap de Cramér V", 
+         fontsize_number = 10) 
+
+################################################# Recodage des variables###################################################
+############################################################################################################################
+# la variable 'month'
+df$month <- as.numeric(factor(df$month, levels = c("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")))
+
+# Les variables binaires
+
+df$default <- ifelse(df$default == "yes", 1, 0)  
+df$housing <- ifelse(df$housing == "yes", 1, 0)  
+df$loan <- ifelse(df$loan == "yes", 1, 0)        
+df$y <- ifelse(df$y == "yes", 1, 0)  
+
+# Liste des variables qualitatives à encoder
+qualitative_vars <- c("job", "marital", "education", "contact")
+# Appliquer le One-Hot Encoding à chaque variable qualitative
+df_encoded <- df %>%
+  mutate(across(all_of(qualitative_vars), as.factor)) %>% 
+  bind_cols(
+    model.matrix(~ job + marital + education + contact - 1, data = df) 
+  ) %>%
+  select(-all_of(qualitative_vars))  
+
+
+###################################################### Modélisation ############################################################
+################################################################################################################################
+################################################################################################################################
+
+############################################## Partitionnement de la base de données ############################################
+################################################################################################################################
+set.seed(23213)
+#base d'apprenstissage (70%) / base de test (30%)
+set.seed(123)
+N=nrow(df)
+app=sample(1:N,floor(0.7*N))
+test=setdiff(1:N,app)
+Base_app=df[app,]
+Base_test=df[test,]
+dim(Base_app) 
+
+############################################## Réechantillonage de la base d’apprentissage (SMOTE ET ROSE) ############################################
+################################################################################################################################
+X <- Base_app[, -which(names(Base_app) == "y")]  
+y <-Base_app$y                            
+
+# Appliquer SMOTE
+smote_result <- SMOTE(X, y, K = 5, dup_size = 0)  # K = nombre de voisins, dup_size = taille de duplication
+
+Base_smote <- smote_result$data
+Base_smote$y <- as.factor(Base_smote$class)
+Base_smote$class=NULL
+table(Base_smote$y)
+nrow(Base_smote)
+
+# Appliquer ROSE
+Base_rose <- ovun.sample(y ~ ., data = Base_app, method = "both", p = 0.5, seed = 123)$data
+
+table(Base_rose$y)
+
+###################################################### Prédiction ############################################################
+################################################################################################################################
+################################################################################################################################
+#Pour chacun de nos modèles, nous avons effectué les prédictions sur trois bases distinctes : la base d’apprentissage brute, la baseSMOTE, et la baseROSE. 
+#Dans chaque modèle, seule la base de données d'entraînement est modifiée ; 
+#le code du modèle est ensuite réexécuté afin d’évaluer les performances associées à chaque base.
+
+
+
+
+############################################### Regression logistique ##########################################################
+Base_A=Base_app #ici on utilise soit Base_app soit Base_smote soit base_rose et on réexécute le code a chaque fois
+#Base_A=Base_rose
+#Base_A=Base_smote
+Base_T=Base_test # on utilise la meme base test
+
+# Suppression de la première colonne si nécessaire
+Base_A = Base_A[,-1]  
+Base_T = Base_T[,-1]
+# Définition des variables explicatives et cible
+var_exp_A <- Base_A %>% select(-y)
+cible_A <- Base_A$y  
+var_exp_T <- Base_T %>% select(-y)
+cible_T <- Base_T$y  
+# Modèle 
+set.seed(504)
+Mod_reglog_Base <- glm(cible_A ~ ., data = var_exp_A, family = binomial)
+
+
+summary(Mod_reglog_Base)
+
+# Prédictions
+regtestp <- predict(Mod_reglog_Base, var_exp_T, type = "response")
+
+##### Appliquer le seuil par défaut (0.5)####
+
+prev <- ifelse(regtestp > 0.5, 1, 0)
+
+# Matrice de confusion
+Matrice_confusion <- table(cible_T, prev)
+print(Matrice_confusion)
+
+
+# Calcul des métriques de performance
+Accuracy <- sum(diag(Matrice_confusion)) / sum(Matrice_confusion)
+Specifite <- Matrice_confusion[1, 1] / sum(Matrice_confusion[1, ])
+Precision <- Matrice_confusion[2, 2] / sum(Matrice_confusion[2, ])
+Sensibilite <- Matrice_confusion[2, 2] / sum(Matrice_confusion[, 2])
+F1 <- 2 * ((Precision * Sensibilite) / (Precision + Sensibilite))
+cible_T <- factor(cible_T, levels = c(0, 1))
+AUC <- roc(cible_T, regtestp)$auc
+
+# Affichage des résultats
+print(paste("Accuracy :", Accuracy))
+print(paste("Spécificité :", Specifite))
+print(paste("Précision :", Precision))
+print(paste("Sensibilité :", Sensibilite))
+print(paste("F1-score :", F1))
+print(paste("AUC :", AUC))
+
+####seuil optimisant F1_score####
+
+proba = seq(0, 1, 0.01)
+Accuracy_reg = rep(0, length(proba))
+Specifite_reg = rep(0, length(proba))
+Precision_reg = rep(0, length(proba))
+Sensibilite_reg = rep(0, length(proba))
+F1_reg = rep(0, length(proba))
+AUC_reg = rep(0, length(proba))
+# Calcul des métriques pour différents seuils de probabilité
+for(i in 1:length(proba)) {
+  
+  regtestp <- predict(Mod_reglog_Base, var_exp_T, type = "response")
+  prev = 1 * (regtestp > proba[i])
+  
+  if (sum(prev == 1) > 0 && sum(prev == 0) > 0) {
+    Global_Matrice_confusion_Mod_Reg_Base = table(cible_T, prev)
+    
+    Accuracy_reg[i] = (Global_Matrice_confusion_Mod_Reg_Base[1, 1] + Global_Matrice_confusion_Mod_Reg_Base[2, 2]) / sum(Global_Matrice_confusion_Mod_Reg_Base)
+    Specifite_reg[i] = Global_Matrice_confusion_Mod_Reg_Base[1, 1] / sum(Global_Matrice_confusion_Mod_Reg_Base[1, ])
+    Precision_reg[i] = Global_Matrice_confusion_Mod_Reg_Base[2, 2] / sum(Global_Matrice_confusion_Mod_Reg_Base[2, ])
+    Sensibilite_reg[i] = Global_Matrice_confusion_Mod_Reg_Base[2, 2] / sum(Global_Matrice_confusion_Mod_Reg_Base[, 2])
+    F1_reg[i] = Global_Matrice_confusion_Mod_Reg_Base[2, 2] / (Global_Matrice_confusion_Mod_Reg_Base[2, 2] + 1 / 2 * (Global_Matrice_confusion_Mod_Reg_Base[2, 1] + Global_Matrice_confusion_Mod_Reg_Base[1, 2]))
+  }
+  
+  
+  # Calcul de l'AUC
+  fr <- data.frame(score = prev, label = cible_T)
+  pred <- prediction(fr$score, fr$label)
+  perf2 <- performance(pred, "auc")
+  AUC_reg[i] = perf2@y.values[[1]]
+}
+
+# Identifier le seuil qui maximise le F1-score
+seuil_optimal_F1 <- proba[which.max(F1_reg)]
+max_F1 <- max(F1_reg)
+
+print(paste("Seuil optimal pour maximiser le F1-score: ", seuil_optimal_F1))
+print(paste("F1-score maximal: ", max_F1))
+
+# Afficher les performances au seuil optimal
+index_seuil_optimal <- which(proba == seuil_optimal_F1)
+
+# Afficher les résultats des métriques de performance pour le seuil optimal
+print(paste("Accuracy au seuil optimal: ", Accuracy_reg[index_seuil_optimal]))
+print(paste("Spécificité au seuil optimal: ", Specifite_reg[index_seuil_optimal]))
+print(paste("Précision au seuil optimal: ", Precision_reg[index_seuil_optimal]))
+print(paste("Sensibilité au seuil optimal: ", Sensibilite_reg[index_seuil_optimal]))
+print(paste("F1-score au seuil optimal: ", F1_reg[index_seuil_optimal]))
+print(paste("AUC au seuil optimal: ", AUC_reg[index_seuil_optimal]))
+
+############################################### Regression Pénalisée ##########################################################
+
+Base_A=Base_app #ici on utilise soit base_app soit base_smote soit base_rose et on réexécute le code a chaque fois
+#Base_A=Base_rose
+#Base_A=Base_smote
+Base_T=Base_test # on utilise la meme base test
+
+Base_A=Base_A[,-1]
+Base_T=Base_T[,-1]
+# Définition des variables explicatives et cible
+var_exp_A <- Base_A %>% select(-y)  
+var_exp_T <- Base_T %>% select(-y) 
+cible_A <- Base_A$y                
+cible_T <- Base_T$y                  
+
+# Conversion en matrice pour glmnet
+model_matrix_A <- model.matrix(y ~ ., data = Base_A)[, -1]  
+model_matrix_T <- model.matrix(y ~ ., data = Base_T)[, -1]
+str(model_matrix_T)
+set.seed(504) 
+
+# la grille des valeurs de lambda
+lambda_grid <- exp(seq(-20, 0, 0.1))
+
+# Validation croisée pour LASSO (alpha = 1)
+cvfit_lasso <- cv.glmnet(model_matrix_A, cible_A, family = "binomial", 
+                         lambda = lambda_grid, alpha = 1, nfolds = 10, type.measure = "auc")
+
+# Validation croisée pour Ridge (alpha = 0)
+cvfit_ridge <- cv.glmnet(model_matrix_A, cible_A, family = "binomial", 
+                         lambda = lambda_grid, alpha = 0, nfolds = 10, type.measure = "auc")
+
+#Sélection des meilleurs lambdas
+lambda_optimal_lasso <- cvfit_lasso$lambda.min
+lambda_optimal_ridge <- cvfit_ridge$lambda.min
+
+
+cat("Meilleur lambda LASSO :", lambda_optimal_lasso, "\n")
+cat("Meilleur lambda Ridge :", lambda_optimal_ridge, "\n")
+#APP:
+#lambda LASSO : 0.003345965 
+#lambda Ridge : 0.01499558 
+#Smote:
+#lambda LASSO : 0.002029431 
+#lambda Ridge : 2.504516e-07 
+#Rose:
+#lambda LASSO : 0.001836305 
+#lambda Ridge : 3.059023e-07 
+
+#Entraîner les modèles finaux avec les lambdas optimaux
+fit_lasso <- glmnet(model_matrix_A, cible_A, alpha = 1, lambda = lambda_optimal_lasso, family = "binomial")
+fit_ridge <- glmnet(model_matrix_A, cible_A, alpha = 0, lambda = lambda_optimal_ridge, family = "binomial")
+
+# Prédiction des probabilités sur l'échantillon test(lasso)
+pred_lasso <- predict(fit_lasso, model_matrix_T, type = "response")
+
+####seuil par défaut(0.5)
+threshold <- 0.5
+
+
+prev <- ifelse(pred_lasso > threshold, 1, 0)
+
+# Matrice de confusion
+Matrice_confusion <- table(cible_T, prev)
+print(Matrice_confusion)
+
+
+# Calcul des métriques de performance
+Accuracy <- sum(diag(Matrice_confusion)) / sum(Matrice_confusion)
+Specifite <- Matrice_confusion[1, 1] / sum(Matrice_confusion[1, ])
+Precision <- Matrice_confusion[2, 2] / sum(Matrice_confusion[2, ])
+Sensibilite <- Matrice_confusion[2, 2] / sum(Matrice_confusion[, 2])
+F1 <- 2 * ((Precision * Sensibilite) / (Precision + Sensibilite))
+cible_T <- factor(cible_T, levels = c(0, 1))
+AUC <- roc(cible_T, regtestp)$auc
+
+# Affichage des résultats
+print(paste("Accuracy :", Accuracy))
+print(paste("Spécificité :", Specifite))
+print(paste("Précision :", Precision))
+print(paste("Sensibilité :", Sensibilite))
+print(paste("F1-score :", F1))
+print(paste("AUC :", AUC))
+
+###seuil optimisant F1score###
+
+proba_seq <- seq(0, 1, by = 0.01)
+
+
+results <- data.frame(Threshold = proba_seq, Accuracy = NA, Sensitivity = NA, 
+                      Specificity = NA, Precision = NA, F1_Score = NA, AUC = NA, Brier_Score = NA)
+library(pROC)
+
+
+# différents seuils pour LASSO
+for (i in seq_along(proba_seq)) {
+  threshold <- proba_seq[i]
+  prev <- ifelse(pred_lasso > threshold, 1, 0)  # Classification
+  
+  if (sum(prev == 1) > 0 && sum(prev == 0) > 0) {  # Vérifier que les 2 classes existent
+    conf_matrix <- table(cible_T, prev)
+    
+    Accuracy <- sum(diag(conf_matrix)) / sum(conf_matrix)
+    Sensitivity <- ifelse(sum(conf_matrix[2,]) > 0, conf_matrix[2,2] / sum(conf_matrix[2,]), NA)
+    Specificity <- ifelse(sum(conf_matrix[1,]) > 0, conf_matrix[1,1] / sum(conf_matrix[1,]), NA)
+    Precision <- ifelse(sum(conf_matrix[,2]) > 0, conf_matrix[2,2] / sum(conf_matrix[,2]), NA)
+    F1_Score <- ifelse(!is.na(Precision) & !is.na(Sensitivity) & (Precision + Sensitivity) > 0, 
+                       2 * (Precision * Sensitivity) / (Precision + Sensitivity), NA)
+    AUC <- auc(roc(cible_T, pred_lasso))
+    
+    
+    
+    results[i, 2:7] <- c(Accuracy, Sensitivity, Specificity, Precision, F1_Score, AUC)
+  }
+}
+
+print(results)
+
+# Sélection du meilleur seuil basé sur le score F1
+best_threshold <- results$Threshold[which.max(results$F1_Score)]
+cat("Meilleur seuil sélectionné :", best_threshold, "\n")
+
+best_row <- results[which(results$Threshold == best_threshold), ]
+
+# Afficher la ligne complète des résultats pour ce seuil
+print(best_row)
+
+############################################### Arbre de décision ##########################################################
+###
+
+##Suppression de la premiere variable
+Base_App=Base_app[,-1]
+Base_Rose=Base_rose[,-1]
+Base_Smote=Base_smote[,-1]
+Base_Test=Base_test[,-1]
+
+#transformation de la variable cible en factor
+Base_App$y=as.factor(Base_App$y)
+Base_Rose$y=as.factor(Base_Rose$y)
+Base_Smote$y=as.factor(Base_Smote$y)
+Base_Test$y=as.factor(Base_Test$y)
+
+#determination des parametres optimaux en fonction du F1-score
+#fonction pour extraire les parametres optimaux en fonction des diferrentes Bases de donnees
+optimal=function(x,z,b){
+  library(rpart)
+  # Définir les valeurs des hyperparamètres à tester
+  minsplit_values <- c(10,20,30)
+  minbucket_values <- c(3,5,10)
+  maxdepth_values <- c(5,7,10)
+  cpvalue=c(0.001, 0.005, 0.01)
+  # Initialiser une liste pour stocker les résultats
+  results <- list()
+  best_model <- NULL
+  best_F1_Score <- 0
+  
+  # Boucle pour tester différentes combinaisons d'hyperparamètres
+  for (minsplit in minsplit_values) {
+    for (minbucket in minbucket_values) {
+      for (maxdepth in maxdepth_values) {
+        for(cp in cpvalue){
+          set.seed(123)
+          model <- rpart(y ~ .,data = x,method="class",minsplit=minsplit,minbucket=minbucket,maxdepth=maxdepth,cp=cp)
+          # Prédictions sur la base test
+          predictions <- predict(model, newdata = z,type="class")
+          a=table(predictions,b)
+          # Calcul de du F1-score sur la base test
+          TP <- a[2,2]
+          FP <- a[2,1]
+          TN <- a[1,1]
+          FN <- a[1,2]
+          Precision <-  TP / (TP + FP)
+          Sensibility <-TP / (TP + FN)
+          
+          F1_Score <- 2 * (Precision * Sensibility) / (Precision + Sensibility)
+          
+          # Stocker les résultats
+          results[[paste("minsplit", minsplit, "minbucket", minbucket, "maxdepth", maxdepth,"cp",cp)]] <- F1_Score
+          
+          # Vérifier si c'est le meilleur modèle
+          if (F1_Score > best_F1_Score) {
+            best_F1_Score <- F1_Score
+            best_model <- model
+          }
+        }
+      }
+    }
+  }
+  return(results)}
+
+optimaux=optimal(Base_App,Base_Test,Base_Test$y)
+i=which.max(optimaux)
+optimaux[i]
+#parametre optimaux pour Base_app sont: minsplit 10 minbucket 5 maxdepth 10 cp 0.001                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               which.max(results)
+
+optimaux=optimal(Base_Smote,Base_Test,Base_Test$y)
+i=which.max(optimaux)
+optimaux[i]
+#parametre optimaux pour Base_smote sont:minsplit 10 minbucket 3 maxdepth 10 cp 0.001
+
+optimaux=optimal(Base_Rose,Base_Test,Base_Test$y)
+i=which.max(optimaux)
+optimaux[i]
+#parametre optimaux pour Base_rose sont :minsplit 10 minbucket 3 maxdepth 10 cp 0.001
+
+#fonction pour l'implementation de l'arbre de decision et le calcul des differentes metriques
+
+farbre=function(x,z,b){
+  
+  N=nrow(x)
+  M=nrow(z)
+  if(identical(x, Base_App))
+    i=5
+  else
+    i=3
+  arbre <- rpart(y ~., data =x,method="class",cp=0.001,minsplit =10 ,minbucket= i, maxdepth =10)
+  arbre_prune <- prune(arbre, cp = 0.005)  
+  rpart.plot(arbre_prune)
+  predt=predict(arbre,z,type="class")
+  predd=predict(arbre,x,type="class")
+  confusion_matrix=table(predt,b)
+  TP <- confusion_matrix[2, 2]  # Vrais positifs
+  FP <- confusion_matrix[2, 1]  # Faux positifs
+  TN <- confusion_matrix[1, 1]  # Vrais négatifs
+  FN <- confusion_matrix[1, 2]  # Faux négatifs
+  Sensibility = TP / (TP + FN)  
+  Specificity = TN / (TN + FP)
+  Precision = TP / (TP + FP)
+  F1_Score = 2 * (Precision * Sensibility) / (Precision + Sensibility)
+  Accuracy = (TP + TN) / M
+  
+  library(ROCR)
+  predtest=predict(arbre, z, type="prob")[,2]
+  fr <- data.frame(score = predtest,
+                   label = b)
+  pred <- prediction(fr$score, fr$label)
+  
+  # Tracé courbe ROC
+  perf <- performance(pred, "tpr", "fpr")
+  plot(perf, main = "Courbe ROC", col = "blue", lwd = 2)
+  abline(a = 0, b = 1, lty = 2, col = "red")
+  
+  # calcul du AUC
+  perf1 <- performance(pred, "auc")
+  AUC=perf1@y.values[[1]]
+  
+  return(list(AUC=AUC,Sensibility = Sensibility, Specificity = Specificity, 
+              Precision = Precision, F1_Score = F1_Score, Accuracy = Accuracy))
+}
+# arbre de decision sur la Base_app
+farbre(Base_App,Base_Test,Base_Test$y)
+
+# arbre de decision sur la Base_rose
+farbre(Base_Rose,Base_Test,Base_Test$y)
+
+# arbre de decision sur la Base_smote
+farbre(Base_Smote,Base_Test,Base_Test$y)
+
+
+
+############################################### Random forest ##########################################################
+data_app=Base_app #ici on utilise soit base_app soit base_smote soit base_rose et on réexécute le code a chaque fois
+#data_app=Base_smote
+#data_app=Base_rose
+data_test=Base_test # on utilise la meme base test
+
+
+# Suppression de la première colonne si nécessaire
+data_app = data_app[,-1]  
+data_test = data_test[,-1]
+
+
+data_app$y = as.factor(data_app$y)   # Transformation de y en facteur : nécessaire pour que Random Forest comprenne qu'on fait une classification
+data_test$y = as.factor(data_test$y) # Assure que la variable cible est du même type dans les données de test
+
+set.seed(44)
+
+
+
+######### optimisation des hyperparametres  de l'algorithm random forest en utilisant le F1 score
+F1_score_opt=matrix(0,nrow=10,ncol=10)
+for(i in 1:10){
+  comp=1
+  for(j in seq(50,500,by=50)){
+    model_forest_opt=randomForest(y ~.,ntree=j,mtry=i,data=data_app)
+    predforest_opt=predict(model_forest_opt,data_test,type = "class")
+    F1_score_opt[comp,i]=F1_Score(data_test$y, predforest_opt) #matrice des F1_score de chaque modeles pour la base de test 
+    comp=comp+1
+  }
+}
+indice_max = which(F1_score_opt == max(F1_score_opt), arr.ind = TRUE)
+
+# meilleur modele avec mtry=10 et ntree=450
+
+
+
+#Modèle
+set.seed(44)
+model_forest=randomForest(y ~.,ntree=450,mtry=10,data=data_app)
+importance(model_forest) #importance des variables
+varImpPlot(model_forest) ### graphe aui trace l'importance des variables selon l'indice de gini 
+
+#Prédiction
+predforest=predict(model_forest,data_test,type = "class")
+
+## Calcul des métriques de performance
+
+#F1 score et accuracy
+F1=F1_Score(data_test$y,predforest) #  0.9442762
+Accuracy=Accuracy(data_test$y,predforest)  #0.8995871
+
+
+#Matrice de confusion
+conf_mat_forest=confusionMatrix(predforest, data_test$y)
+
+#sensibilité,spécificité et précision
+sensibilite = conf_mat_forest$byClass["Sensitivity"]
+Specifite =conf_mat_forest$byClass["Specificity"]
+precision=conf_mat_forest$byClass['Pos Pred Value']
+
+#courbe de ROC 
+
+predtest_forest=predict(model_forest,data_test,type="prob")
+fr_forest <- data.frame(score = predtest_forest,
+                        label = data_test$y)
+pred_forest <- prediction(fr_forest$score.1, fr_forest$label)
+perf_forest <- performance(pred_forest, "tpr", "fpr")
+plot(perf_forest,col="red")
+lines(c(0,1),c(0,1),col="blue")
+
+#AUC 
+perf_forest2 <- performance(pred_forest, "auc")
+AUC=perf_forest2@y.values[[1]]        
+# Affichage des résultats
+print(paste("Accuracy :", Accuracy))        #0.8995871
+print(paste("Spécificité :", Specifite))    #0.4227331 
+print(paste("Précision :", precision))      #0.9273545 
+print(paste("Sensibilité :", Sensibilite))  #0.961827 
+print(paste("F1-score :", F1))              #0.9442762
+print(paste("AUC :", AUC))                  #0.92077
+
+
+############################################### XGBOOST ##########################################################
+# 2. Préparer les données
+set.seed(123)
+
+Base_used <- Base_app
+#Base_used<-Base_smote
+#Base_used<-Base_rose
+
+
+dtrain <- xgb.DMatrix(data = as.matrix(Base_used[, -which(names(Base_used) == "y")]), 
+                      label = as.numeric(Base_used$y))
+dtest <- xgb.DMatrix(data = as.matrix(Base_test[, -which(names(Base_test) == "y")]), 
+                     label = as.numeric(Base_test$y))
+
+# 3. Définir la grille aléatoire (Random Search)
+n_iter <- 30  # Nombre d’itérations (modèles testés)
+results <- data.frame()
+
+for (i in 1:n_iter) {
+  params <- list(
+    objective = "binary:logistic",
+    eval_metric = "auc",
+    max_depth = sample(3:10, 1),
+    eta = runif(1, 0.01, 0.3),
+    subsample = runif(1, 0.6, 1),
+    colsample_bytree = runif(1, 0.6, 1)
+  )
+  
+  xgbcv <- xgb.cv(
+    params = params,
+    data = dtrain,
+    nrounds = 500,
+    nfold = 5,
+    early_stopping_rounds = 20,
+    verbose = 0
+  )
+  
+  best_auc <- max(xgbcv$evaluation_log$test_auc_mean)
+  best_iter <- xgbcv$best_iteration
+  
+  results <- rbind(results, cbind(data.frame(params), best_auc = best_auc, best_iter = best_iter))
+}
+
+# 4. Sélection des meilleurs paramètres
+best_model_idx <- which.max(results$best_auc)
+best_params <- results[best_model_idx, ]
+best_model_idx_rose=best_model_idx 
+best_params_rose=best_params
+# 5. Entraîner le modèle final
+final_params <- list(
+  objective = "binary:logistic",
+  eval_metric = "auc",
+  max_depth = best_params$max_depth,
+  eta = best_params$eta,
+  subsample = best_params$subsample,
+  colsample_bytree = best_params$colsample_bytree
+)
+
+mod_xgb_final <- xgb.train(
+  params = final_params,
+  data = dtrain,
+  nrounds = best_params$best_iter
+)
+
+# 6. Prédictions et évaluation
+predictions <- predict(mod_xgb_final, dtest)
+roc_curve <- roc(Base_test$y, predictions)
+plot(roc_curve, legacy.axes = TRUE, col = "blue", print.auc = TRUE, main = "ROC - XGBoost (Random Search)")
+cat("AUC:", auc(roc_curve), "\n")
+
+# 7. Matrice de confusion + métriques
+pred_class <- ifelse(predictions > 0.5, 1, 0)
+conf_matrix <- table(Prédit = pred_class, Réel = Base_test$y)
+print(conf_matrix)
+
+TP <- conf_matrix[2,2]
+TN <- conf_matrix[1,1]
+FP <- conf_matrix[2,1]
+FN <- conf_matrix[1,2]
+
+accuracy <- sum(diag(conf_matrix))/sum(conf_matrix)
+precision <- TP / (TP + FP)
+recall <- TP / (TP + FN)
+f1_score <- 2 * (precision * recall) / (precision + recall)
+specificite <- TN / (TN + FP)
+
+cat("Accuracy:", accuracy, "\n")
+cat("Precision:", precision, "\n")
+cat("Recall:", recall, "\n")
+cat("Spécificité:", specificite, "\n")
+cat("F1-score:", f1_score, "\n")
+
+# Importance des variables
+importance_matrix <- xgb.importance(model = mod_xgb_final)
+
+print(importance_matrix)
+
+# Affichage en graphique
+xgb.plot.importance(
+  importance_matrix,
+  top_n = 20,                         # Nombre de variables à afficher
+  main = "Importance des variables - XGBoost",
+  rel_to_first = TRUE,               # Normalisation par rapport à la variable la plus importante
+  xlab = "Gain relatif",             # Légende de l’axe x
+  col = "darkblue",                  # Couleur des barres
+  cex.main = 1.2                     # Taille du titre
+)
+
+
+###############################################ADABOOST#########################################################
+
+Base_used <- Base_app
+#Base_used<-Base_smote
+#Base_used<-Base_rose
+
+# Cible en facteur
+Base_used$y <- as.factor(Base_used$y)
+Base_test$y <- as.factor(Base_test$y)
+
+# Définir l’espace de recherche
+grid <- expand.grid(
+  iter = sample(50:300, 10),         # Nombre d’itérations
+  nu = runif(10, 0.01, 0.5),         # Learning rate
+  maxdepth = sample(1:10, 10)        # Profondeur maximale
+)
+
+best_auc <- 0
+best_model <- NULL
+best_params <- NULL
+
+# Random search
+for (i in 1:nrow(grid)) {
+  params <- grid[i, ]
+  model <- ada(
+    y ~ ., 
+    data = Base_used,
+    iter = params$iter,
+    nu = params$nu,
+    control = rpart.control(maxdepth = params$maxdepth)
+  )
+  
+  pred_proba <- predict(model, newdata = Base_test, type = "prob")[, 2]
+  auc_score <- auc(Base_test$y, pred_proba)
+  
+  if (auc_score > best_auc) {
+    best_auc <- auc_score
+    best_model <- model
+    best_params <- params
+  }
+}
+
+cat("Meilleurs hyperparamètres trouvés :\n")
+print(best_params)
+cat("AUC max :", round(best_auc, 4), "\n")
+
+# Prédictions finales avec le meilleur modèle
+pred_proba <- predict(best_model, newdata = Base_test, type = "prob")[, 2]
+pred_class <- ifelse(pred_proba > 0.5, 1, 0)
+
+roc_curve <- roc(Base_test$y, pred_proba)
+plot(roc_curve, col = "blue", main = "Courbe ROC - AdaBoost (Best Model)", print.auc = TRUE)
+
+conf_matrix <- table(Prédit = pred_class, Réel = Base_test$y)
+print(conf_matrix)
+
+TP <- conf_matrix["1", "1"]
+TN <- conf_matrix["0", "0"]
+FP <- conf_matrix["1", "0"]
+FN <- conf_matrix["0", "1"]
+
+accuracy <- (TP + TN) / sum(conf_matrix)
+precision <- TP / (TP + FP)
+recall <- TP / (TP + FN)
+specificity <- TN / (TN + FP)
+f1_score <- 2 * precision * recall / (precision + recall)
+
+cat("Accuracy    :", round(accuracy, 4), "\n")
+cat("Precision   :", round(precision, 4), "\n")
+cat("Recall      :", round(recall, 4), "\n")
+cat("Spécificité :", round(specificity, 4), "\n")
+cat("F1-score    :", round(f1_score, 4), "\n")
+

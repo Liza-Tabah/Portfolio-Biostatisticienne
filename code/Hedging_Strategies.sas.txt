@@ -1,0 +1,321 @@
+/* Projet de groupe (3 étudiants), 2024 : couverture Delta-Hedging et Risk Reversal sur l'action Apple */
+                     
+/*Theme : Analyse comparative de deux stratégies de couverture d'options (Delta-Hedging vs Risk Reversal) 
+          sur l'action Apple*/
+
+/*Problématique: Comment les stratégies de couverture d'options, à savoir le Delta-Hedging et le Risk Reversal, se comportent-elles
+                 en termes de performance lorsqu'elles sont appliquées à un portefeuille basé sur l'action Apple ?*/
+
+/*On importe les données de l'actif risqué provenant de yahoo finance */
+/*Dans notre cas c'est l'actif Apple(AAPL) que nous avons récupéré sur yahoo finance*/
+
+libname lib_proj "/home/u64010431/sasuser.v94/Projet SAS M1";
+proc import datafile="/home/u64010431/sasuser.v94/Projet SAS M1/Apple.csv"
+    out=lib_proj.AAPL dbms=csv replace;
+    delimiter=",";
+    getnames=yes;
+run;
+
+/* Calcul des rendements logarithmiques */
+DATA rendlog;
+    set lib_proj.AAPL;
+    rt_1 = log(Close);
+    rt = dif(rt_1);  
+run;
+
+/*Calibrage: Estimation de la rentabilité et de la volatilité*/
+Proc Means Data = rendlog;
+Var rt;
+ods output Summary=proc_means;
+Run ;
+
+DATA Par;
+ set Work.proc_means;
+ /* Calcul de la volatilité annualisée */
+ σ = rt_StdDev * sqrt(360);  
+ 
+ /* Calcul de la rentabilité annualisée */
+ µ = rt_Mean * 360 + (σ**2)/2;  
+ 
+
+/* Simulation du mouvement Brownien */
+DATA Actifapple;
+    set Work.par;  
+    S0 = 130.27999878;
+    Do j = 1 TO 5000;   /* on réalise 5000*250 simulations de mouvements brownien*/
+        Brownien = 0;
+        Do i = 1 TO 250; 
+            t = i/360;
+            /* Incrément brownien correctement normalisé */
+            Brownien = Brownien + rand('NORMAL', 0, sqrt(1/360));
+            
+            /* Calcul du prix avec la formule correcte */
+            Sr = S0 * exp((µ - (σ**2)/2) * (1/360) + σ * Brownien);
+            
+            /* Validation des prix simulés */
+            if Sr <= 0 then do;
+                put "ATTENTION: Prix négatif détecté à j=" j "t=" t;
+                Sr = S0;  /* Prix par défaut */
+            end;
+            
+            output;
+        end;
+    end;
+    keep j t Brownien Sr µ σ S0;  
+
+/* Vérification des statistiques de la simulation */
+proc means data=Actifapple noprint;
+    var Sr;
+    output out=check_sim 
+           n=n_obs
+           mean=mean_price
+           std=std_price
+           min=min_price
+           max=max_price;
+run;
+
+data _null_;
+    set check_sim;
+    put "NOTE: Statistiques de la simulation:";
+    put "  Nombre d'observations = " n_obs;
+    put "  Prix moyen = " mean_price;
+    put "  Écart-type des prix = " std_price;
+    put "  Prix minimum = " min_price;
+    put "  Prix maximum = " max_price;
+run;
+
+/* Visualisation du mouvement Brownien */
+proc sgpanel data=Actifapple;
+    where j <= 20;  /* Limiter à 20 trajectoires pour la clarté */
+    panelby j / columns=4 rows=5;
+    series x=t y=Brownien / lineattrs=(color=blue) transparency=0.2; /* Transparence incluse ici */
+    colaxis label="Temps" grid;
+    rowaxis label="Mouvement Brownien" grid;
+    title "Trajectoires du Mouvement Brownien (20 premières simulations)";
+run;
+
+/* Paramètres globaux */
+%let K_call = 130;
+%let K_put = 130;
+%let r = 0.03;
+%let cost_rate = 0.002;
+
+/* Visualisation des prix simulés */
+proc sgplot data=Actifapple;
+    where j <= 50;  /* Limiter à 50 trajectoires pour la clarté */
+    series x=t y=Sr / group=j transparency=0.8;
+    refline &K_call / axis=y lineattrs=(color=red pattern=dash) 
+                      label="Strike Call" labelattrs=(color=red);
+    refline &K_put / axis=y lineattrs=(color=green pattern=dash) 
+                     label="Strike Put" labelattrs=(color=green);
+    xaxis label="Temps" grid;
+    yaxis label="Prix Simulé" grid;
+    title "Trajectoires des Prix Simulés avec Niveaux de Strike";
+run;
+
+/* Calcul des prix d'options avec le modèle Black-Scholes */
+data call_put;
+    set Actifapple;
+    
+    maturite = 1 - t;
+    
+    /* Vérification de la maturité pour éviter les divisions par zéro */
+    if maturite > 0.000001 then do;  /* Seuil minimal pour la maturité */
+        /* Calcul pour le Call */
+        d1_call = (log(Sr/&K_call) + (&r + σ**2/2) * maturite) / (σ * sqrt(maturite));
+        d2_call = d1_call - σ * sqrt(maturite);
+        Call_Price = Sr * cdf('Normal', d1_call) - &K_call * exp(-&r * maturite) * cdf('Normal', d2_call);
+        Delta_Call = cdf('Normal', d1_call);
+        
+        /* Calcul pour le Put */
+        d1_put = (log(Sr/&K_put) + (&r + σ**2/2) * maturite) / (σ * sqrt(maturite));
+        d2_put = d1_put - σ * sqrt(maturite);
+        Put_Price = &K_put * exp(-&r * maturite) * cdf('Normal', -d2_put) - Sr * cdf('Normal', -d1_put);
+        Delta_Put = cdf('Normal', d1_put) - 1;
+        
+        /* Validation des prix */
+        if Call_Price < 0 then do;
+            put "WARNING: Prix Call négatif corrigé à 0 pour j=" j "t=" t;
+            Call_Price = 0;
+        end;
+        if Put_Price < 0 then do;
+            put "WARNING: Prix Put négatif corrigé à 0 pour j=" j "t=" t;
+            Put_Price = 0;
+        end;
+    end;
+    else do;  /* Cas où maturité = 0 */
+        /* Calcul des valeurs à maturité */
+        Call_Price = max(0, Sr - &K_call);
+        Put_Price = max(0, &K_put - Sr);
+        Delta_Call = (Sr > &K_call);
+        Delta_Put = (Sr < &K_put) - 1;
+    end;
+run;
+
+
+/* Les stratégies de Delta-Hedging et de Risk Reversal sont deux approches utilisées pour gérer le risque dans
+ les portefeuilles d'options. :
+
+-Delta-Hedging :
+Objectif : Réduire le risque lié aux variations du prix de l'actif sous-jacent en ajustant régulièrement 
+           la position en fonction des mouvements du marché.
+Principe : L'idée est d'acheter ou de vendre l'actif sous-jacent pour neutraliser l'impact des variations de son prix sur la position en 
+           options. On se concentre sur la gestion du Delta (sensibilité du prix de l'option au prix de l'actif sous-jacent).
+Mise en œuvre : L'option est ajustée régulièrement (achat ou vente de l'actif sous-jacent) pour 
+                garder un portefeuille neutre vis-à-vis des fluctuations du marché. 
+              
+-Risk Reversal:
+Objectif : Couvrir les positions en options avec une stratégie impliquant des options "long call" et "short put" ou vice-versa.
+Principe : Le Risk Reversal consiste à prendre une position longue sur une option call (acheter un call) et une position courte 
+           sur une option put (vendre un put) ou inversement, en fonction de la direction souhaitée du marché.
+Mise en œuvre : Cette stratégie est généralement utilisée pour se positionner en faveur de mouvements spécifiques
+                du marché, tout en couvrant les risques liés aux mouvements dans l'autre direction.
+En conclusion, le Delta-Hedging est principalement axée sur la neutralisation du risque de prix, tandis que Risk Reversal est davantage
+une stratégie de couverture pour se protéger contre des mouvements spécifiques du marché tout en restant exposé à des variations
+potentielles dans une direction particulière. */
+
+/* Implémentation  de la stratégie Delta-Hedging  */
+data delta_hedging;
+    set call_put;
+    retain cash_account_dh transaction_costs_dh delta_prev portfolio_value_dh 0;
+    retain cum_pnl_dh 0;  /* PnL cumulé */
+    
+    if t = 0 then do;
+        cash_account_dh = Call_Price;
+        delta_prev = Delta_Call;
+    end;
+    else do;
+        delta_change = Delta_Call - delta_prev;
+        transaction_cost_dh = &cost_rate * abs(delta_change * Sr);
+        transaction_costs_dh + transaction_cost_dh;
+        cash_account_dh = cash_account_dh * exp(&r/360) - delta_change * Sr - transaction_cost_dh;
+    end;
+    
+    portfolio_value_dh = cash_account_dh + Delta_Call * Sr;
+    delta_prev = Delta_Call;
+    
+    /* Calcul du PnL quotidien */
+    if t > 0 then do;
+        daily_pnl_dh = portfolio_value_dh - lag(portfolio_value_dh);
+        cum_pnl_dh + daily_pnl_dh;
+    end;
+run;
+
+/* Implémentation  de la stratégie Risk Reversal */
+data risk_reversal;
+    set call_put;
+    retain cash_account_rr transaction_costs_rr delta_prev portfolio_value_rr 0;
+    
+    /* Position initiale : Long Call, Short Put */
+    if t = 0 then do;
+        cash_account_rr = -Call_Price + Put_Price;  /* Paiement du Call, réception prime du Put */
+        delta_prev = Delta_Call - Delta_Put;  /* Position delta initiale */
+    end;
+    else do;
+        /* Delta total */
+        delta_change = (Delta_Call - Delta_Put) - delta_prev;  /* Correction de l'ordre */
+        transaction_cost_rr = &cost_rate * abs(delta_change * Sr);
+        transaction_costs_rr + transaction_cost_rr;
+        cash_account_rr = cash_account_rr * exp(&r/360) - delta_change * Sr - transaction_cost_rr;
+    end;
+    
+    /* Valeur totale du portefeuille  */
+    portfolio_value_rr = cash_account_rr + (Call_Price - Put_Price) + (Delta_Call - Delta_Put) * Sr;
+    delta_prev = Delta_Call - Delta_Put;
+run;
+
+/* Analyse comparative des stratégies */
+data comparison;
+    merge delta_hedging(rename=(portfolio_value_dh=final_dh transaction_costs_dh=cost_dh))
+          risk_reversal(rename=(portfolio_value_rr=final_rr transaction_costs_rr=cost_rr));
+    by j t;
+    
+    /* Calcul des différences de performance */
+    diff_portfolio = final_rr - final_dh;
+    diff_costs = cost_rr - cost_dh;
+    
+    /* Calcul des rendements pour les ratios de performance */
+    if t > 0 then do;
+        ret_dh = (final_dh - lag(final_dh))/lag(final_dh);
+        ret_rr = (final_rr - lag(final_rr))/lag(final_rr);
+    end;
+run;
+/* Calcul des statistiques de performance */
+proc means data=comparison noprint;
+    var ret_dh ret_rr cost_dh cost_rr diff_portfolio;
+    output out=perf_stats
+           mean(ret_dh)=mean_ret_dh
+           std(ret_dh)=std_ret_dh
+           mean(ret_rr)=mean_ret_rr
+           std(ret_rr)=std_ret_rr
+           mean(cost_dh)=avg_cost_dh
+           mean(cost_rr)=avg_cost_rr
+           mean(diff_portfolio)=avg_diff
+           std(diff_portfolio)=std_diff;
+run;
+
+/* Calcul des ratios de performance */
+data performance_metrics;
+    set perf_stats;
+    
+    /* Ratios de Sharpe */
+    sharpe_ratio_dh = mean_ret_dh/std_ret_dh;
+    sharpe_ratio_rr = mean_ret_rr/std_ret_rr;
+    
+    /* Calcul des statistiques de coût */
+    cost_ratio = avg_cost_rr/avg_cost_dh;
+    
+    /* Calcul de la différence relative moyenne */
+    rel_perf = avg_diff/std_diff;
+    
+    /* Affichage des résultats */
+    put "NOTE: === Métriques de Performance ===";
+    put "Ratio de Sharpe (Delta-Hedging) = " sharpe_ratio_dh;
+    put "Ratio de Sharpe (Risk Reversal) = " sharpe_ratio_rr;
+    put "Ratio des coûts (RR/DH) = " cost_ratio;
+    put "Performance relative = " rel_perf;
+run;
+
+/* Calcul des quantiles pour VaR */
+proc univariate data=comparison noprint;
+    var diff_portfolio;
+    output out=risk_metrics
+           pctlpts=1 5 95 99
+           pctlpre=P
+           pctlname=_1 _5 _95 _99;
+run;
+
+/* Visualisation des résultats */
+proc sgplot data=comparison;
+    title "Distribution des différences de performance";
+    histogram diff_portfolio / transparency=0.5 fillattrs=(color=lightblue);
+    density diff_portfolio / type=kernel lineattrs=(color=darkblue thickness=2);
+    xaxis label="Différence de valeur (Risk Reversal - Delta-Hedging)";
+    yaxis label="Fréquence";
+    keylegend / location=inside position=topright;
+run;
+
+/* Rapport final des statistiques */
+proc print data=performance_metrics noobs;
+    title "Résumé des métriques de performance";
+    var sharpe_ratio_dh sharpe_ratio_rr cost_ratio rel_perf;
+run;
+
+proc print data=risk_metrics noobs;
+    title "Métriques de risque (percentiles)";
+    var P_1 P_5 P_95 P_99;
+run;
+
+/* Calcul de la VaR à 95% pour Delta-Hedging et Risk Reversal */
+proc univariate data=comparison noprint;
+    var ret_dh ret_rr;  /* Rendements des deux stratégies */
+    output out=var_metrics
+           pctlpts=5 /* Calcul du 5e percentile pour VaR (équivalent à 95%) */
+           pctlpre=VaR_DH_ VaR_RR_;
+run;
+
+/* Rapport des résultats de VaR */
+proc print data=var_metrics noobs;
+    title "Valeur à Risque (VaR) à 95% pour les deux stratégies";
+    var VaR_DH_5 VaR_RR_5;
+run;

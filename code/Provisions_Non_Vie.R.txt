@@ -1,0 +1,500 @@
+# Projet de groupe : provisionnement non-vie (Master 2 Actuariat, EURIA, 2025-2026)
+# Le fichier Triangle.xlsx (données du cours) n'est pas inclus : placez-le dans le même dossier.
+
+
+#############################################################################################
+##*****************************************************************************************##
+# I - Estimation du Best Estimate des provisions (31/12/2024) – Modèle factoriel Log-normal #
+##*****************************************************************************************##
+#############################################################################################
+
+#####################################################################
+# 1. Chargement et nettoyage des données du triangle cumulé (Excel) #
+#####################################################################
+
+library(readxl)     # Pour lire le fichier Excel
+triangle_cumule = read_excel("Triangle.xlsx", sheet = "Triangle- Mack", skip = 2, col_names = FALSE)
+# Le fichier est lu en sautant les 2 premières lignes (entête texte et indices de développement).
+
+# Attribution des noms de colonnes appropriés (Année de survenance et développements 1 à 10):
+names(triangle_cumule) = c("Année_de_Survenance", paste0("Dev", 1:10))
+
+# Conversion de la colonne Année_de_Survenance en entier (Année de survenance)
+triangle_cumule$Année_de_Survenance = as.integer(triangle_cumule$Année_de_Survenance)
+
+# Aperçu des données chargées (triangle cumulatif brut):
+print(triangle_cumule)
+
+###########################################################
+# 2. Transformation du triangle en paiements incrémentaux #
+###########################################################
+
+triangle_incremental=triangle_cumule
+triangle_incremental[,-c(1,2)]=triangle_cumule[,-c(1,2)]-triangle_cumule[,-c(1,ncol(triangle_cumule))]
+triangle_incremental
+
+#**########################################*
+#** Heatmap du Triangle de Développement  #*
+#**########################################*
+
+######################********###########################
+#**#############****TRIANGLE CUMULE****###############**#
+library(tidyr)
+library(tidyverse)
+
+# Transformation de la matrice triangle_cumule en format long pour ggplot
+df_heatmap = as.data.frame(triangle_cumule)
+df_heatmap$Année_de_Survenance = factor(2015:2024)
+
+df_long = df_heatmap %>%
+  pivot_longer(cols = starts_with("Dev"), names_to = "Dev", values_to = "Montant") %>%
+  mutate(Dev = factor(Dev, levels = paste0("D",1:10)))
+
+df_long = df_heatmap %>%
+  pivot_longer(
+    cols = starts_with("Dev"),
+    names_to = "Dev",
+    values_to = "Montant"
+  ) %>%
+  mutate(
+    Dev = as.integer(gsub("Dev", "", Dev))
+  )
+
+df_long$Année_de_Survenance <-
+  factor(df_long$Année_de_Survenance,
+         levels = sort(unique(df_long$Année_de_Survenance),
+                       decreasing = TRUE))
+
+ggplot(df_long, aes(x = Dev, y = Année_de_Survenance, fill = Montant)) +
+  geom_tile(color = "white") +
+  scale_x_continuous(breaks = 1:10) +
+  scale_fill_gradient(low = "#e7f0fa", high = "#235a97", na.value = "grey90") +
+  geom_text(aes(label = ifelse(is.na(Montant), "", round(Montant/1e3, 0))), size = 3) +
+  labs(title = "Heatmap Paiements Cumulés",
+       subtitle = "Unités en milliers d'euros",
+       x = "Année de Développement", y = "Année d'Accident", fill = "Montant") +
+  theme_minimal()
+
+#######################********############################
+#**#############****TRIANGLE INCREMENTAL****############**#
+
+# Transformation de la matrice triangle_cumule en format long pour ggplot
+df_heatmap2 = as.data.frame(triangle_incremental)
+df_heatmap2$Année_de_Survenance = factor(2015:2024)
+
+df_long2 = df_heatmap2 %>%
+  pivot_longer(cols = starts_with("Dev"), names_to = "Dev", values_to = "Montant") %>%
+  mutate(Dev = factor(Dev, levels = paste0("D",1:10)))
+
+df_long2 = df_heatmap2 %>%
+  pivot_longer(
+    cols = starts_with("Dev"),
+    names_to = "Dev",
+    values_to = "Montant"
+  ) %>%
+  mutate(
+    Dev = as.integer(gsub("Dev", "", Dev))
+  )
+
+df_long2$Année_de_Survenance <-
+  factor(df_long2$Année_de_Survenance,
+         levels = sort(unique(df_long2$Année_de_Survenance),
+                       decreasing = TRUE))
+
+ggplot(df_long2, aes(x = Dev, y = Année_de_Survenance, fill = Montant)) +
+  geom_tile(color = "white") +
+  scale_x_continuous(breaks = 1:10) +
+  scale_fill_gradient(low = "#fff7bc", high = "#d95f02", na.value = "grey90") +
+  geom_text(aes(label = ifelse(is.na(Montant), "", round(Montant/1e3, 0))), size = 3) +
+  labs(title = "Heatmap Paiements incrémentaux",
+       subtitle = "Unités en milliers d'euros ",
+       x = "Année de Développement", y = "Année de survenance", fill = "Montant") +
+  theme_minimal()
+
+
+#######################################################################################################################
+# 3. Ajustement du modèle log-normal factoriel (estimation des paramètres a_i et b_j par régression linéaire sur log) #
+#######################################################################################################################
+
+# Préparation des données pour la régression: on met le triangle incrémental en format long (une ligne par cellule observée)
+library(tidyr)
+données_observées = triangle_incremental %>%
+  pivot_longer(cols = starts_with("Dev"), names_to = "Dev", values_to ="Incremental") %>%
+  drop_na(Incremental)
+
+# La colonne 'Dev' est au format "Dev1", "Dev2", ..., on la convertit en numérique pour le n° de développement:
+données_observées$Dev = as.integer(sub("Dev", "", données_observées$Dev))
+
+# Conversion des identifiants en facteurs pour la régression (Année et Dev en facteurs catégoriels)
+données_observées$Année_de_Survenance = factor(données_observées$Année_de_Survenance)
+données_observées$Dev = factor(données_observées$Dev)
+
+# Régression linéaire sur le log des paiements incrémentaux observés ~ Année_de_Survenance + Dev (modèle multiplicatif sur l’échelle originale)
+modele_log = lm(log(Incremental) ~ factor(Année_de_Survenance) + factor(Dev), data = données_observées)
+
+# Résumé du modèle (pour vérifier les paramètres estimés et l'ajustement)
+summary(modele_log)
+
+#**###################################
+# VERIFICATION HYPOTHSE REGRESSION:  #
+######################################
+
+#Configuration de la grille (2x2)
+par(mfrow = c(2, 2))
+
+#plot(modele_log,col = "steelblue", col.smooth = "orange",bg = "steelblue")
+
+# Extraction des paramètres a_i et b_j estimés à partir des coefficients du modèle
+coef_modele = coef(modele_log)
+
+# Le modèle inclut un intercept (correspondant à l'année 2015 et dev1 en baseline), des coefficients pour Année_de_Survenance (2016 à 2024) et pour Dev (2 à 10).
+# On reconstitue les paramètres du modèle log-normal additif: a_i pour chaque année de survenance, b_j pour chaque année de développement.
+a_estime = numeric(length(levels(données_observées$Année_de_Survenance)))
+names(a_estime) = levels(données_observées$Année_de_Survenance) # noms = années 2015-2024
+b_estime = numeric(length(levels(données_observées$Dev)))
+names(b_estime) = levels(données_observées$Dev) # noms = développements 1-10
+
+# Paramètres baseline: a_2015 et b_1
+a_estime["2015"] = coef_modele["(Intercept)"] # a_{2015} = intercept du modèle
+b_estime["1"] = 0                             # on fixe b_1 = 0 (effet de base absorbé par l'intercept)
+
+# Pour les autres années de survenance (2016-2024): a_i = intercept + coef(Année_i)
+for(y in levels(données_observées$Année_de_Survenance)[-1]) { # on exclut la première année: "2015"
+coef_name = paste0("factor(Année_de_Survenance)", y)
+if(coef_name %in% names(coef_modele)) {a_estime[y] = coef_modele["(Intercept)"] + coef_modele[coef_name]}
+else { a_estime[y] = coef_modele["(Intercept)"] # Si le coef n'existe pas (baseline 2015); on a déjà mis a_2015 = intercept
+}}
+
+# Pour les autres développements (2-10): b_j = coef(Dev_j) (le baseline dev1 est 0)
+for(d in levels(données_observées$Dev)[-1]) {      # exclut "1"
+  coef_name = paste0("factor(Dev)", d)
+  if(coef_name %in% names(coef_modele)) {b_estime[d] = coef_modele[coef_name]} 
+  else { b_estime[d] = 0                           # baseline dev1 déjà traité
+  }
+}
+
+# Affichage des paramètres a_i et b_j estimés:
+cat("Paramètres a_i estimés (log):\n"); print(a_estime)
+cat("Paramètres b_j estimés (log):\n"); print(b_estime)
+
+
+#**###################################################*
+#** Diagnostic du modèle (Analyse des résidus)       #*
+#**###################################################*
+
+#** Graphique QQ-Plot pour la normalité des résidus  **#
+#******************************************************#
+
+#Le modèle repose sur l'hypothèse que les résidus suivent une loi normale.
+#Si ce n'est pas le cas (points qui s'écartent de la ligne), le Best Estimate et le quantile à 75% pourraient être biaisés.
+
+residus_std = rstandard(modele_log)
+qqnorm(residus_std, main = "QQ-Plot des résidus (Vérification de la loi log-normale)", col="steelblue", lwd=1)
+qqline(residus_std, col = "orange", lwd = 2)
+
+#** Résidus vs Valeurs ajustées (homoscédasticité) **#
+#****************************************************#
+
+plot(predict(modele_log), resid(modele_log), 
+     main = "Résidus vs Valeurs ajustées",
+     xlab = "Prédiction (log)", ylab = "Résidus",
+     pch = 19, col = "steelblue")
+abline(h = 0, lty = 2, col = "orange")
+
+
+#** Analyse des résidus par année de calendrier (Diagonales)  #*
+#*************************************************************#*
+
+#Le modèle log-normal suppose l'indépendance des cellules.
+#Ce graphique permet de détecter si le modèle échoue à capturer un effet "calendaire".
+
+#* Calcul de l'année de calendrier pour chaque observation *
+données_observées$Calendrier = as.numeric(as.character(données_observées$Année_de_Survenance)) + données_observées$Dev - 1
+
+ggplot(données_observées, aes(x = factor(Calendrier), y = resid(modele_log))) +
+  geom_boxplot(fill = "steelblue") +
+  geom_hline(yintercept = 0, color = "orange", linetype = "dashed") +
+  labs(title = "Résidus par année de calendrier (Effet Diagonale)",
+       x = "Année de Calendrier", y = "Résidus") +
+  theme_minimal()
+
+
+#** Sensibilité des paramètres bj  (Profil de règlement)  #*
+#*********************************************************#*
+
+# Conversion des b_j en poids de règlement relatifs
+poids_dev = data.frame(Dev = 1:10, Valeur = exp(b_estime))
+poids_dev$Pourcentage = poids_dev$Valeur / sum(poids_dev$Valeur) * 100
+
+ggplot(poids_dev, aes(x = Dev, y = Pourcentage)) +
+  geom_bar(stat = "identity", fill = "grey") +
+  labs(title = "Profil de règlement moyen (Poids des b_j)",
+       x = "Année de développement", y = "% du coût total estimé") +
+  theme_minimal()
+
+#######################################################
+# 4. Calcul de la réserve Best Estimate au 31/12/2024 #
+#######################################################
+
+install.packages(dplyr)
+library(dplyr)
+# On prédit les paiements futurs (incrémentaux manquants) à l'aide du modèle ajusté.
+# Construction du jeu de données pour les combinaisons année-développement non observées (futures):
+Toute_Combine = expand.grid(Année_de_Survenance = 2015:2024, Dev = 1:10)
+
+# On va marquer Année_de_Survenance et Dev comme facteurs avec mêmes niveaux que dans le modèle
+Toute_Combine$Année_de_Survenance = factor(Toute_Combine$Année_de_Survenance, levels = levels(données_observées$Année_de_Survenance))
+Toute_Combine$Dev = factor(Toute_Combine$Dev, levels = levels(données_observées$Dev))
+
+# On exclut les combinaisons entre années de survenance et de développement déjà observées (celles présentes dans données_observées)(triangle supérieur)
+Combi_observées = données_observées[, c("Année_de_Survenance", "Dev")]
+données_futures = anti_join(Toute_Combine, Combi_observées, by = c("Année_de_Survenance", "Dev"))
+
+# Prédiction du log des paiements incrémentaux pour ces combinaisons futures:
+pred_log = predict(modele_log, newdata = données_futures)
+
+# Récupération de l'estimation de l'écart-type des résidus (sigma) du modèle log-normal
+sigma_est = summary(modele_log)$sigma
+
+# Calcul de l'espérance de chaque paiement futur en utilisant le modèle log-normal:
+# E[X] = exp(prédiction du log + 0.5 * sigma^2)
+données_futures$Incremental = exp(pred_log + 0.5 * sigma_est^2)
+
+# Best Estimate de la réserve (somme de tous les paiements futurs attendus après le 31/12/2024):
+best_estimate_reserve = sum(données_futures$Incremental)  #** XXXXXXXXFAIRE UNE FIGURE DES RESERVESXXXXXXXXXXXXX*
+
+cat("Best Estimate - Réserve à l'ultime au 31/12/2024:", best_estimate_reserve, "\n")
+
+
+#**################################*
+#** HEATMAP DU TRIANGLE INFERIEUR #*
+#**################################*
+
+#Préparer les données pour un heatmap
+df_heatmap_calcule = données_futures %>%
+  # si besoin
+  mutate(
+    Année_de_Survenance = factor(Année_de_Survenance),
+    Dev = factor(Dev)
+  )
+
+df_heatmap_calcule$Année_de_Survenance =factor(df_heatmap_calcule$Année_de_Survenance,
+         levels = sort(unique(df_heatmap_calcule$Année_de_Survenance),
+                       decreasing = TRUE))
+
+ggplot(df_heatmap_calcule,
+       aes(x = Dev,
+           y = Année_de_Survenance,
+           fill = Incremental)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient(low = "#fff7bc", high = "#d95f02", na.value = "grey90") +
+  geom_text(aes(label = ifelse(is.na(Incremental), "", round(Incremental/1e3, 0))), size = 3) +
+  labs(
+    title = "Heatmap des montants incrémentaux estimés",
+    subtitle = "Unités en milliers d'euros",
+    x = "Année de développement",
+    y = "Année de survenance",
+    fill = "Montant"
+  ) +
+  theme_gray()
+
+
+#**###############################################################*
+#** Visualisation de la réserve Best Estimate (Paiements futurs) #*
+#****************************************************************#
+
+#Ce graphique permet de commenter la part du "passé" (observé)
+#par rapport au "futur" (provisionné) pour chaque année de survenance.
+#** On combine observé et futur **#
+
+données_futures$Type = "Provision (BE)"
+données_observées$Type = "Observé"
+comparaison = rbind(données_observées[,c("Année_de_Survenance", "Incremental", "Type")],
+                     données_futures[,c("Année_de_Survenance", "Incremental", "Type")])
+
+ggplot(comparaison, aes(x = Année_de_Survenance, y = Incremental, fill = Type)) +
+  geom_bar(stat = "identity") +
+  theme_minimal() +
+  scale_fill_manual(values = c("steelblue", "orange")) +
+  labs(title = "Répartition Observé vs Provision par année de survenance",
+       x = "Année de survenance", y = "Montant total")
+
+###############################################################################
+##***************************************************************************##
+# II - Évaluation du risque de réserves à l'ultime (méthode semi-analytique)  #
+##***************************************************************************##
+###############################################################################
+
+#######################################################
+# II.a. Variance stochastique (variance de processus) #
+#######################################################
+
+# Pour chaque paiement futur, on calcule la variance due au caractère aléatoire des sinistres (processus), selon l'hypothèse log-normale:
+# Formule: Var(X_ij) = (exp(sigma^2) - 1) * [E(X_ij)]^2 (où sigma est l'écart-type sur l'échelle log)
+variance_process_cells = (exp(sigma_est^2) - 1) * (données_futures$Incremental^2)
+variance_process_total = sum(variance_process_cells)                  # variance de processus totale sur la réserve
+ecart_type_process_total = sqrt(variance_process_total)               # écart-type du processus (non demandé explicitement)
+
+cat("Variance stochastique (Processus):", variance_process_total, "\n")
+
+############################################
+# II.b. Erreur d'estimation des paramètres #
+############################################
+
+#----------------#
+# Méthode Delta  #
+#----------------#
+
+# On utilise la covariance des coefficients du modèle et le gradient de la réserve par rapport à ces coefficients.
+
+V_beta = vcov(modele_log)               # matrice de variance-covariance des coefficients du modèle
+
+# Calcul du gradient: dérivées partielles de la réserve (somme des E[X]) par rapport à chaque coefficient.
+# On peut obtenir la matrice de design pour les combinaisons futures et la multiplier par les E[X] correspondants.*
+
+# Matrice de design des variables explicatives pour newdata (utilise la formule du modèle)
+X_future = model.matrix(modele_log, data=données_futures)
+
+# Gradient (vecteur) = X_future^T * E[X] (chaque composante k = somme sur ij futurs de X_{ij,k} * E[X_ij])
+gradient = t(X_future) %*% données_futures$Incremental
+
+# Variance d'estimation des paramètres (approx. Delta) = gradient^T * Cov(beta) * gradient
+variance_param_delta = as.numeric(t(gradient) %*% V_beta %*% gradient)
+
+ecart_type_param_delta = sqrt(variance_param_delta)                         # écart-type d'estimation (non demandé explicitement)
+cat("Variance d'erreur d'estimation (Delta):", variance_param_delta, "\n")
+
+#--------------------#
+#  Méthode Bootstrap #
+#--------------------#
+
+#*******************************#
+#(rééchantillonnage des résidus)#
+#***#
+
+set.seed(123)                            # On fixe la racine pour la reproductibilité du bootstrap
+Nsim = 10000                             # nombre d'itérations de bootstrap
+reserve_boot = numeric(Nsim)             # vecteur pour stocker la réserve simulée à chaque itération
+residuals_log = resid(modele_log)        # résidus du modèle (sur l'échelle log)
+
+# On recentre les résidus à moyenne 0 (pour conserver l'espérance lors du rééchantillonnage)
+residuals_log = residuals_log - mean(residuals_log)
+
+# Boucle de simulations bootstrap
+for(b in 1:Nsim) {
+  # 1. Tirage d'un échantillon de résidus de même taille que les données observées, avec remplacement:
+  res_sample = sample(residuals_log, size = length(residuals_log), replace = TRUE)
+  
+  # 2. Génération d'un triangle incrémental simulé en ajoutant ces résidus aux valeurs ajustées (log):
+  fitted_log = fitted(modele_log)               # valeurs ajustées (log) pour les données observées
+  simulated_log = fitted_log + res_sample       # log-incréments simulés = prédiction log + résidu tiré
+  simulated_incremental = exp(simulated_log)    # on repasse en échelle originale (paiements simulés)
+  
+  # 3. Construction des données simulées observées et refittrage du modèle log-normal sur ces données:
+  sim_data = données_observées
+  sim_data$Incremental = simulated_incremental  # on remplace les valeurs par les valeurs simulées
+  sim_model = lm(log(Incremental) ~ factor(Année_de_Survenance) + factor(Dev), data = sim_data)
+  
+  # 4. Prévision des paiements futurs avec le nouveau modèle simulé:
+  sim_pred_log = predict(sim_model, newdata = données_futures)
+  sim_sigma = summary(sim_model)$sigma
+  sim_expected = exp(sim_pred_log + 0.5 * sim_sigma^2)      # espérances des paiements futurs simulés
+  
+  # 5. Calcul de la réserve simulée (somme des paiements futurs simulés) et stocker le résultat:
+  reserve_boot[b] = sum(sim_expected)
+}
+
+#*****************************************************************#
+# Convergence du Bootstrap (analyse de la stabilité de la moyenne #
+# et de l'écart-type en fonction du nombre d'itérations)          #
+#*****#*****#*****#*****#*****#*****#*****#*****#*****#*****#*****#
+
+# Calcul des suites de la moyenne et de l'écart-type empirique de la réserve bootstrap au fur et à mesure des itérations
+cum_sum = cumsum(reserve_boot)
+cum_sum_sq = cumsum(reserve_boot^2)
+mean_seq = cum_sum / (1:Nsim)
+var_seq = cum_sum_sq/(1:Nsim) - mean_seq^2
+sd_seq = sqrt(var_seq)
+
+# Graphiques de convergence (évolution de la moyenne et de l'écart-type estimés en fonction du nombre de simulations)
+plot(mean_seq, type = "l", xlab = "Nombre d'itérations", ylab = "Moyenne cumulée de la réserve simulée", main = "Convergence de la moyenne (Bootstrap)", col="orange")
+plot(sd_seq, type = "l", xlab = "Nombre d'itérations", ylab = "Écart-type cumulé de la réserve simulée", main = "Convergence de l'écart-type (Bootstrap)", col="steelblue")
+
+####################################################################
+# II.c. Calcul de la MSEP totale (Mean Square Error of Prediction) #
+####################################################################
+# La MSEP est la variance totale de prédiction = variance de processus + variance d'estimation des paramètres.
+
+# MSEP estimée par la méthode Delta:
+MSEP_delta = variance_process_total + variance_param_delta
+
+# On peut comparer avec la MSEP évaluée par Bootstrap:
+variance_param_boot = var(reserve_boot) # variance empirique de la réserve simulée (erreur d'estimation via bootstrap)
+MSEP_boot = variance_process_total + variance_param_boot
+# variance totale = processus + estimation (bootstrap)
+
+cat("MSEP (Delta) :", MSEP_delta, "\n")
+cat("MSEP (Bootstrap) :", MSEP_boot, "\n")
+
+################################################
+#**********************************************#
+# III - Calcul du quantile à 75% de la réserve #
+#**********************************************#
+################################################
+
+#Quantile Boostrap:
+# On détermine le 75ème percentile de la distribution de la réserve à l'ultime (avec probabilité 3/4 d'être suffisant).
+Quantile_75_Boostrap = quantile(reserve_boot, 0.75)
+
+# cat("Quantile 75% de la réserve :", quantile_75_B, "\n")
+
+#Quantile Delta suivant une loi normale: 
+# On suppose que la réserve R~N(BE,MSEP_delta)
+Quantile_75_Delta_normal = qnorm(0.75, mean = best_estimate_reserve, sd = sqrt(MSEP_delta))
+
+#Quantile Delata suivant une loi lognormale:
+# 1. Paramètres de base
+E = best_estimate_reserve
+V = MSEP_delta
+# 2. Conversion vers les paramètres log-normaux (meanlog et sdlog)
+sdlog_calc = sqrt(sig2)
+meanlog_calc = log(E) - (sig2 / 2)
+Quantile_75_Delta_log=qlnorm(0.75, meanlog = meanlog_calc, sdlog = sdlog_calc)
+
+#**###############################################################*
+#**    Analyse de la distribution de la réserve (Bootstrap)      #*
+#**###############################################################*
+
+#Ce graphique est crucial pour justifier le Quantile à 75%.
+#Il montre l'incertitude autour de votre Best Estimate.
+
+df_boot = data.frame(reserve = reserve_boot)
+
+ggplot(df_boot, aes(x = reserve)) +
+  geom_histogram(aes(y = ..density..), bins = 50, fill = "lightblue", color = "white") +
+  geom_density(color = "black", size = 1) +
+  geom_vline(aes(xintercept = best_estimate_reserve, color = "Best Estimate"), linetype = "dashed", size = 1) +
+  geom_vline(aes(xintercept = quantile_75, color = "Quantile 75%"), linetype = "dashed", size = 1) +
+  scale_color_manual(name = "Indicateurs", values = c("Best Estimate" = "orange", "Quantile 75%" = "steelblue")) +
+  theme_minimal() +
+  labs(title = "Distribution de la réserve totale (Bootstrap)",
+       x = "Montant de la réserve", y = "Densité")
+
+
+################################################################################
+#******************************************************************************#
+################################################################################
+
+# Affichage récapitulatif des résultats clés:
+cat("Best Estimate de la réserve au 31/12/2024 :", best_estimate_reserve,
+    "\n")
+cat("Variance de processus :", variance_process_total, "\n")
+cat("Variance d'erreur d'estimation (Delta) :", variance_param_delta, "\n")
+cat("MSEP totale (Delta) :", MSEP_delta, "\n")
+cat("Variance d'erreur d'estimation (Bootstrap) :", variance_param_boot,"\n")
+cat("MSEP totale (Bootstrap) :", MSEP_boot, "\n")
+cat("Quantile 75% de la réserve_Bootstrap :", Quantile_75_Boostrap, "\n")
+cat("Quantile 75% de la réserve_Loi_Normale:", Quantile_75_Delta_normal, "\n")
+cat("Quantile 75% de la réserve_Loi_Log:",Quantile_75_Delta_log, "\n")
+
+
